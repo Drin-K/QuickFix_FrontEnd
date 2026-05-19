@@ -3166,6 +3166,7 @@
 }
 
 .conversation-launcher__button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
@@ -3178,6 +3179,37 @@
   font-weight: 800;
   box-shadow: 0 18px 40px rgba(23, 50, 77, 0.18);
   cursor: pointer;
+}
+
+.conversation-launcher__unread-badge {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.45rem;
+  height: 1.45rem;
+  padding: 0 0.35rem;
+  border: 2px solid white;
+  border-radius: 999px;
+  background: #dc2626;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 10px 20px rgba(220, 38, 38, 0.3);
+  animation: conversation-unread-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes conversation-unread-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
 }
 
 .conversation-launcher__mark {
@@ -3279,7 +3311,7 @@
     bottom: 0.75rem;
   }
 
-  .conversation-launcher__button span:last-child {
+  .conversation-launcher__button > span:nth-child(2) {
     display: none;
   }
 }
@@ -3403,6 +3435,15 @@
 .conversation-launcher__item.is-active {
   border-color: rgba(15, 118, 110, 0.34);
   background: var(--color-accent-soft);
+}
+
+.conversation-launcher__item.has-unread {
+  border-color: rgba(220, 38, 38, 0.28);
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+
+.conversation-launcher__item.has-unread .conversation-launcher__avatar {
+  background: #dc2626;
 }
 
 .conversation-launcher__avatar {

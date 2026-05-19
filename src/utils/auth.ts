@@ -3,9 +3,14 @@
 const ACCESS_TOKEN_KEY = "accessToken";
 const AUTH_USER_KEY = "authUser";
 const ACTIVE_TENANT_ID_KEY = "activeTenantId";
+export const AUTH_SESSION_CHANGED_EVENT = "quickfix:auth-session-changed";
 
 type JwtPayload = {
   exp?: number;
+};
+
+const notifyAuthSessionChanged = () => {
+  window.dispatchEvent(new Event(AUTH_SESSION_CHANGED_EVENT));
 };
 
 const decodeBase64Url = (value: string): string => {
@@ -121,6 +126,7 @@ export const clearAuthSession = () => {
   clearAccessToken();
   clearAuthUser();
   clearActiveTenantId();
+  notifyAuthSessionChanged();
 };
 
 export const getValidAccessToken = (): string | null => {
@@ -150,6 +156,8 @@ export const saveAuthSession = (response: AuthResponse) => {
       setActiveTenantId(response.user.tenantId);
     }
   }
+
+  notifyAuthSessionChanged();
 };
 
 export const isAuthenticated = (): boolean => {
