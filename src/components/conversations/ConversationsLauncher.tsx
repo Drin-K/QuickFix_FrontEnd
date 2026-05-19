@@ -3,8 +3,21 @@ import type {
   ConversationListItem,
   ConversationMessage,
 } from "@/types/conversation.types";
-import { getAuthUser, isAuthenticated } from "@/utils/auth";
-import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import {
+  AUTH_SESSION_CHANGED_EVENT,
+  getAuthUser,
+  isAuthenticated,
+} from "@/utils/auth";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+type LastSeenMessages = Record<string, number>;
 
 const getConversationTitle = (
   conversation: ConversationListItem,
@@ -34,12 +47,95 @@ const formatMessageTime = (value: string) =>
     minute: "2-digit",
   }).format(new Date(value));
 
+const getLastSeenStorageKey = (userId: number) =>
+  `quickfix:lastSeenConversationMessages:${userId}`;
+
+const loadLastSeenMessages = (userId: number): LastSeenMessages => {
+  const storedValue = localStorage.getItem(getLastSeenStorageKey(userId));
+
+  if (!storedValue) {
+    return {};
+  }
+
+  try {
+    const parsedValue = JSON.parse(storedValue) as unknown;
+
+    if (typeof parsedValue !== "object" || parsedValue === null) {
+      return {};
+    }
+
+    return parsedValue as LastSeenMessages;
+  } catch {
+    localStorage.removeItem(getLastSeenStorageKey(userId));
+    return {};
+  }
+};
+
+const saveLastSeenMessages = (userId: number, lastSeenMessages: LastSeenMessages) => {
+  localStorage.setItem(
+    getLastSeenStorageKey(userId),
+    JSON.stringify(lastSeenMessages),
+  );
+};
+
+const getLatestRemoteMessage = (
+  messages: ConversationMessage[],
+  userId: number,
+): ConversationMessage | null => {
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if (messages[index].senderUserId !== userId) {
+      return messages[index];
+    }
+  }
+
+  return null;
+};
+
+const playMessageNotificationSound = () => {
+  const AudioContextConstructor =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextConstructor) {
+    return;
+  }
+
+  const audioContext = new AudioContextConstructor();
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  const now = audioContext.currentTime;
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(720, now);
+  oscillator.frequency.exponentialRampToValueAtTime(920, now + 0.08);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.08, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.start(now);
+  oscillator.stop(now + 0.2);
+
+  window.setTimeout(() => {
+    void audioContext.close();
+  }, 260);
+};
+
+declare global {
+  interface Window {
+    webkitAudioContext?: typeof AudioContext;
+  }
+}
+
 type OpenConversationEvent = CustomEvent<{
   conversation?: ConversationListItem;
 }>;
 
 export const ConversationsLauncher = () => {
-  const user = getAuthUser();
+  const [user, setUser] = useState(() =>
+    isAuthenticated() ? getAuthUser() : null,
+  );
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [conversations, setConversations] = useState<ConversationListItem[]>([]);
@@ -51,10 +147,45 @@ export const ConversationsLauncher = () => {
   const [isSending, setIsSending] = useState(false);
   const [messageError, setMessageError] = useState<string | null>(null);
   const [draftMessage, setDraftMessage] = useState("");
+  const [unreadConversationIds, setUnreadConversationIds] = useState<Set<number>>(
+    () => new Set(),
+  );
   const threadRef = useRef<HTMLDivElement | null>(null);
+  const hasLoadedUnreadStateRef = useRef(false);
+  const unreadConversationIdsRef = useRef<Set<number>>(new Set());
+  const latestRemoteMessageIdsRef = useRef<Record<number, number>>({});
 
   const canUseInbox =
-    isAuthenticated() && (user?.role === "client" || user?.role === "provider");
+    Boolean(user) && (user?.role === "client" || user?.role === "provider");
+
+  useEffect(() => {
+    const syncAuthUser = () => {
+      const nextUser = isAuthenticated() ? getAuthUser() : null;
+      setUser(nextUser);
+
+      if (nextUser?.role !== "client" && nextUser?.role !== "provider") {
+        setIsOpen(false);
+        setIsExpanded(false);
+        setConversations([]);
+        setActiveConversation(null);
+        setMessages([]);
+        setMessageError(null);
+        setDraftMessage("");
+        setUnreadConversationIds(new Set());
+        unreadConversationIdsRef.current = new Set();
+        latestRemoteMessageIdsRef.current = {};
+        hasLoadedUnreadStateRef.current = false;
+      }
+    };
+
+    window.addEventListener(AUTH_SESSION_CHANGED_EVENT, syncAuthUser);
+    window.addEventListener("storage", syncAuthUser);
+
+    return () => {
+      window.removeEventListener(AUTH_SESSION_CHANGED_EVENT, syncAuthUser);
+      window.removeEventListener("storage", syncAuthUser);
+    };
+  }, []);
 
   const sortedConversations = useMemo(
     () =>
@@ -64,6 +195,145 @@ export const ConversationsLauncher = () => {
       ),
     [conversations],
   );
+
+  const markConversationAsRead = useCallback(
+    (conversationId: number, conversationMessages: ConversationMessage[]) => {
+      if (!user) {
+        return;
+      }
+
+      const latestRemoteMessage = getLatestRemoteMessage(
+        conversationMessages,
+        user.id,
+      );
+
+      if (!latestRemoteMessage) {
+        return;
+      }
+
+      const lastSeenMessages = loadLastSeenMessages(user.id);
+      lastSeenMessages[String(conversationId)] = latestRemoteMessage.id;
+      saveLastSeenMessages(user.id, lastSeenMessages);
+
+      setUnreadConversationIds((currentIds) => {
+        if (!currentIds.has(conversationId)) {
+          return currentIds;
+        }
+
+        const nextIds = new Set(currentIds);
+        nextIds.delete(conversationId);
+        unreadConversationIdsRef.current = nextIds;
+        return nextIds;
+      });
+    },
+    [user],
+  );
+
+  useEffect(() => {
+    if (!canUseInbox || !user) {
+      return;
+    }
+
+    let isMounted = true;
+
+    const refreshUnreadState = async () => {
+      try {
+        const conversationsResponse = await conversationService.getMyConversations();
+
+        if (!isMounted) {
+          return;
+        }
+
+        setConversations(conversationsResponse.conversations);
+
+        const lastSeenMessages = loadLastSeenMessages(user.id);
+        const latestRemoteMessages = await Promise.all(
+          conversationsResponse.conversations.map(async (conversation) => {
+            const messagesResponse =
+              await conversationService.getConversationMessages(conversation.id);
+
+            return {
+              conversationId: conversation.id,
+              message: getLatestRemoteMessage(messagesResponse.messages, user.id),
+              messages: messagesResponse.messages,
+            };
+          }),
+        );
+
+        if (!isMounted) {
+          return;
+        }
+
+        const nextUnreadIds = new Set<number>();
+
+        latestRemoteMessages.forEach(({ conversationId, message, messages }) => {
+          if (!message) {
+            return;
+          }
+
+          if (isOpen && activeConversation?.id === conversationId) {
+            lastSeenMessages[String(conversationId)] = message.id;
+            setMessages(messages);
+            return;
+          }
+
+          const lastSeenMessageId = lastSeenMessages[String(conversationId)] ?? 0;
+
+          if (message.id > lastSeenMessageId) {
+            nextUnreadIds.add(conversationId);
+          }
+        });
+
+        saveLastSeenMessages(user.id, lastSeenMessages);
+
+        const previousLatestRemoteMessageIds = latestRemoteMessageIdsRef.current;
+        const nextLatestRemoteMessageIds: Record<number, number> = {};
+        const hasNewRemoteMessage = latestRemoteMessages.some(
+          ({ conversationId, message }) => {
+            if (!message) {
+              return false;
+            }
+
+            nextLatestRemoteMessageIds[conversationId] = message.id;
+
+            if (isOpen && activeConversation?.id === conversationId) {
+              return false;
+            }
+
+            return message.id > (previousLatestRemoteMessageIds[conversationId] ?? 0);
+          },
+        );
+
+        setUnreadConversationIds(nextUnreadIds);
+        unreadConversationIdsRef.current = nextUnreadIds;
+        latestRemoteMessageIdsRef.current = nextLatestRemoteMessageIds;
+
+        if (hasLoadedUnreadStateRef.current && hasNewRemoteMessage) {
+          try {
+            playMessageNotificationSound();
+          } catch {
+            // Browsers may block audio before the user interacts with the page.
+          }
+        }
+
+        hasLoadedUnreadStateRef.current = true;
+      } catch {
+        if (!hasLoadedUnreadStateRef.current) {
+          hasLoadedUnreadStateRef.current = true;
+        }
+      }
+    };
+
+    void refreshUnreadState();
+    const pollingId = window.setInterval(() => {
+      void refreshUnreadState();
+    }, 4000);
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(pollingId);
+    };
+  }, [activeConversation, canUseInbox, isOpen, user]);
 
   useEffect(() => {
     if (!canUseInbox || !isOpen) {
@@ -126,6 +396,7 @@ export const ConversationsLauncher = () => {
         if (isMounted) {
           setMessages(response.messages);
           setMessageError(null);
+          markConversationAsRead(activeConversation.id, response.messages);
         }
       } catch (error) {
         if (isMounted) {
@@ -149,7 +420,7 @@ export const ConversationsLauncher = () => {
       isMounted = false;
       window.clearInterval(pollingId);
     };
-  }, [activeConversation, canUseInbox, isOpen]);
+  }, [activeConversation, canUseInbox, isOpen, markConversationAsRead]);
 
   useEffect(() => {
     const thread = threadRef.current;
@@ -247,7 +518,6 @@ export const ConversationsLauncher = () => {
           <div className="conversation-launcher__header">
             <div className="conversation-launcher__title">
               <span className="conversation-launcher__brand">
-                
               </span>
 
               <div>
@@ -302,9 +572,13 @@ export const ConversationsLauncher = () => {
                       key={conversation.id}
                       className={`conversation-launcher__item ${
                         activeConversation?.id === conversation.id ? "is-active" : ""
+                      } ${
+                        unreadConversationIds.has(conversation.id) ? "has-unread" : ""
                       }`}
                       type="button"
-                      onClick={() => setActiveConversation(conversation)}
+                      onClick={() => {
+                        setActiveConversation(conversation);
+                      }}
                     >
                       <span className="conversation-launcher__avatar">
                         {getConversationTitle(conversation, user?.role).slice(0, 1)}
@@ -402,6 +676,14 @@ export const ConversationsLauncher = () => {
       >
         <span className="conversation-launcher__mark">QF</span>
         <span>Messages</span>
+        {unreadConversationIds.size > 0 ? (
+          <span
+            aria-label={`${unreadConversationIds.size} unread conversation(s)`}
+            className="conversation-launcher__unread-badge"
+          >
+            {unreadConversationIds.size}
+          </span>
+        ) : null}
       </button>
     </aside>
   );
