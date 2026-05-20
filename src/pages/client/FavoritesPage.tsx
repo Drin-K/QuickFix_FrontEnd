@@ -102,7 +102,7 @@ export const FavoritesPage = () => {
               <article key={favorite.id} className="favorite-provider-card">
                 <div className="favorite-provider-card__header">
                   <div>
-                    <span className="eyebrow">Provider #{favorite.provider.id}</span>
+                    <span className="eyebrow">Saved provider</span>
                     <h2>{favorite.provider.displayName}</h2>
                   </div>
                   <span
@@ -123,8 +123,10 @@ export const FavoritesPage = () => {
 
                 <div className="favorite-provider-card__meta">
                   <div>
-                    <strong>Tenant</strong>
-                    <span>{favorite.provider.tenantId}</span>
+                    <strong>Verification</strong>
+                    <span>
+                      {favorite.provider.isVerified ? "Verified" : "Pending verification"}
+                    </span>
                   </div>
                   <div>
                     <strong>Rating</strong>

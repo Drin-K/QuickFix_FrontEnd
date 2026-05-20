@@ -1,14 +1,48 @@
+import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { routePaths } from "@/routes/routePaths";
-import { clearAuthSession, getAuthUser, isAuthenticated } from "@/utils/auth";
+import {
+  AUTH_SESSION_CHANGED_EVENT,
+  clearAuthSession,
+  getAuthUser,
+  isAuthenticated,
+} from "@/utils/auth";
+
+type NavbarAuthState = {
+  authenticated: boolean;
+  authUser: ReturnType<typeof getAuthUser>;
+};
+
+const getNavbarAuthState = (): NavbarAuthState => {
+  const authenticated = isAuthenticated();
+
+  return {
+    authenticated,
+    authUser: authenticated ? getAuthUser() : null,
+  };
+};
+
+const getDisplayName = (authUser: ReturnType<typeof getAuthUser>) => {
+  const fullName = authUser?.fullName?.trim();
+
+  if (fullName) {
+    return fullName.split(/\s+/)[0];
+  }
+
+  if (authUser?.email) {
+    return authUser.email.split("@")[0];
+  }
+
+  return "User";
+};
 
 export const Navbar = () => {
   const navigate = useNavigate();
-  const authUser = getAuthUser();
-  const authenticated = isAuthenticated();
+  const [{ authenticated, authUser }, setNavbarAuthState] = useState(getNavbarAuthState);
   const isClient = authUser?.role === "client";
   const isProvider = authUser?.role === "provider";
   const isAdmin = authUser?.role === "admin" || authUser?.role === "platform_admin";
+  const displayName = getDisplayName(authUser);
   const homeRoute =
     authUser?.role === "client"
       ? routePaths.clientHome
@@ -52,6 +86,20 @@ export const Navbar = () => {
             : []),
         ];
 
+  useEffect(() => {
+    const syncAuthState = () => {
+      setNavbarAuthState(getNavbarAuthState());
+    };
+
+    window.addEventListener(AUTH_SESSION_CHANGED_EVENT, syncAuthState);
+    window.addEventListener("storage", syncAuthState);
+
+    return () => {
+      window.removeEventListener(AUTH_SESSION_CHANGED_EVENT, syncAuthState);
+      window.removeEventListener("storage", syncAuthState);
+    };
+  }, []);
+
   const handleLogout = () => {
     clearAuthSession();
     navigate(routePaths.home);
@@ -61,7 +109,10 @@ export const Navbar = () => {
     <header className="navbar">
       <div className="container navbar__inner">
         <NavLink className="brand" to={homeRoute}>
-          <span className="brand__mark">QF</span>
+          <span className="brand__mark" aria-hidden="true">
+            <span className="brand__mark-core">Q</span>
+            <span className="brand__mark-accent" />
+          </span>
           <span>QuickFix</span>
         </NavLink>
 
@@ -79,9 +130,15 @@ export const Navbar = () => {
 
         <div className="navbar__actions">
           {authenticated ? (
-            <button className="button button--ghost" type="button" onClick={handleLogout}>
-              Logout
-            </button>
+            <>
+              <div className="navbar__account" aria-label={`Signed in as ${displayName}`}>
+                <span className="navbar__account-status" aria-hidden="true" />
+                <strong className="navbar__account-name">{displayName}</strong>
+              </div>
+              <button className="button button--ghost" type="button" onClick={handleLogout}>
+                Logout
+              </button>
+            </>
           ) : (
             <>
               <NavLink className="button button--ghost" to={routePaths.register}>

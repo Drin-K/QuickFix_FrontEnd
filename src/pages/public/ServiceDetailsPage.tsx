@@ -296,12 +296,11 @@ export const ServiceDetailsPage = () => {
               <h2>What is included</h2>
               <p>
                 This page reads real service details from the global marketplace and
-                uses the service tenant only when a client creates a booking.
+                uses the selected service context only when a client creates a booking.
               </p>
               <ul className="service-details__highlights">
                 <li>Provider: {service.provider.displayName}</li>
                 <li>Category: {service.category.name}</li>
-                <li>Tenant id: {service.tenantId}</li>
                 <li>Status: {service.isActive ? "Active" : "Inactive"}</li>
               </ul>
             </div>
@@ -313,8 +312,8 @@ export const ServiceDetailsPage = () => {
                 <h2>Service summary</h2>
                 <div className="service-details__meta-list">
                   <div>
-                    <strong>Service id</strong>
-                    <span>{service.id}</span>
+                    <strong>Provider</strong>
+                    <span>{service.provider.displayName}</span>
                   </div>
                   <div>
                     <strong>Category</strong>
@@ -322,9 +321,7 @@ export const ServiceDetailsPage = () => {
                   </div>
                   <div>
                     <strong>Status</strong>
-                    <span>
-                      {service.isActive ? "Available for booking" : "Unavailable"}
-                    </span>
+                    <span>{service.isActive ? "Available for booking" : "Unavailable"}</span>
                   </div>
                 </div>
               </div>

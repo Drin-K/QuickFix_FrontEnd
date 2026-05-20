@@ -1,10 +1,10 @@
 :root {
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  color: #17324d;
+  font-family: "Aptos", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #1d2a33;
   background:
-    radial-gradient(circle at top left, rgba(45, 212, 191, 0.16), transparent 28%),
-    radial-gradient(circle at top right, rgba(186, 230, 253, 0.22), transparent 30%),
-    linear-gradient(180deg, #fcfffd 0%, #f0fbf8 46%, #ffffff 100%);
+    radial-gradient(circle at top left, rgba(13, 111, 139, 0.12), transparent 30%),
+    radial-gradient(circle at 85% 12%, rgba(182, 133, 63, 0.12), transparent 24%),
+    linear-gradient(180deg, #f7f1e8 0%, #f4f0e8 34%, #f5f7f8 100%);
   line-height: 1.5;
   font-weight: 400;
   color-scheme: light;
@@ -12,15 +12,17 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --color-primary: #17324d;
-  --color-primary-dark: #0d2238;
-  --color-accent: #10a99b;
-  --color-accent-soft: #e9fbf7;
-  --color-surface: rgba(255, 255, 255, 0.94);
-  --color-border: rgba(23, 50, 77, 0.09);
-  --color-text: #17324d;
-  --color-muted: #64788c;
-  --shadow-soft: 0 18px 42px rgba(23, 50, 77, 0.07);
+  --color-primary: #103b57;
+  --color-primary-dark: #0a2333;
+  --color-accent: #0d6f8b;
+  --color-accent-soft: #deebf0;
+  --color-highlight: #b6853f;
+  --color-highlight-soft: #f2e6d4;
+  --color-surface: rgba(255, 255, 255, 0.92);
+  --color-border: rgba(29, 42, 51, 0.1);
+  --color-text: #1d2a33;
+  --color-muted: #667781;
+  --shadow-soft: 0 20px 42px rgba(22, 31, 38, 0.1);
   --container-width: 1180px;
 }
 
