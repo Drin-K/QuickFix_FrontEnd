@@ -110,7 +110,7 @@ export const AvailabilityPage = () => {
             <p>Create and remove time slots customers can book.</p>
           </div>
 
-          <div className="auth-card" style={{ maxWidth: 860 }}>
+          <div className="auth-card availability-card">
             <div className="auth-card__header">
               <h2>Add a new slot</h2>
               <p>Pick a start and end time, then save it to your availability calendar.</p>
@@ -149,25 +149,25 @@ export const AvailabilityPage = () => {
             </form>
           </div>
 
-          <div className="auth-card" style={{ maxWidth: 860, marginTop: "1.75rem" }}>
+          <div className="auth-card availability-card">
             <div className="auth-card__header">
               <h2>Your existing slots</h2>
               <p>{loading ? "Loading slots..." : `${slots.length} slot(s) found.`}</p>
             </div>
 
             {slots.length === 0 && !loading ? (
-              <p style={{ color: "var(--color-muted)" }}>
+              <p className="availability-empty">
                 No availability slots yet. Add one above to get started.
               </p>
             ) : null}
 
-            <div className="services-grid" style={{ marginTop: "1.25rem" }}>
+            <div className="services-grid availability-slots">
               {slots.map((slot) => (
                 <article key={slot.id} className="service-card">
                   <h3>{formatDateTime(slot.startTime)}</h3>
                   <p>Ends: {formatDateTime(slot.endTime)}</p>
-                  <div style={{ display: "flex", gap: "0.75rem", marginTop: "1rem" }}>
-                    <span style={{ color: "var(--color-muted)", fontWeight: 600 }}>
+                  <div className="availability-slot-meta">
+                    <span className="availability-slot-status">
                       {slot.isBooked ? "Booked" : "Available"}
                     </span>
                     <button

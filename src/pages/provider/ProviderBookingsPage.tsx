@@ -137,14 +137,10 @@ export const ProviderBookingsPage = () => {
                     </div>
                   </div>
 
-                  {booking.notes ? (
-                    <p style={{ marginTop: "1rem", color: "var(--color-muted)" }}>
-                      Notes: {booking.notes}
-                    </p>
-                  ) : null}
+                  {booking.notes ? <p className="provider-booking-notes">Notes: {booking.notes}</p> : null}
 
-                  <div style={{ marginTop: "1.25rem", display: "flex", gap: "0.75rem" }}>
-                    <label className="auth-form__field" style={{ margin: 0 }}>
+                  <div className="provider-booking-actions">
+                    <label className="auth-form__field provider-booking-status-field">
                       <span>Status</span>
                       <select
                         className="auth-form__input"
@@ -165,11 +161,7 @@ export const ProviderBookingsPage = () => {
                       </select>
                     </label>
 
-                    {updating ? (
-                      <div style={{ alignSelf: "flex-end", color: "var(--color-muted)" }}>
-                        Updating...
-                      </div>
-                    ) : null}
+                    {updating ? <div className="provider-booking-updating">Updating...</div> : null}
                   </div>
                 </article>
               );

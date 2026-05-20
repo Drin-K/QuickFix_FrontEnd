@@ -92,16 +92,12 @@ const getInitials = (fullName: string) =>
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
-const getTenantLabel = (user: MeResponse) => {
-  if (user.tenant) {
-    return `${user.tenant.name} (#${user.tenant.id})`;
+const getWorkspaceLabel = (user: MeResponse) => {
+  if (user.tenant?.name) {
+    return user.tenant.name;
   }
 
-  if (user.tenantId) {
-    return `Tenant #${user.tenantId}`;
-  }
-
-  return "No tenant context";
+  return "Assigned workspace";
 };
 
 const buildFormState = (user: MeResponse): ProfileFormState => ({
@@ -301,7 +297,7 @@ export const ProfilePage = () => {
   }
 
   const roleLabel = getRoleLabel(user.role);
-  const tenantLabel = getTenantLabel(user);
+  const workspaceLabel = getWorkspaceLabel(user);
   const providerVerified = Boolean(user.provider?.isVerified);
   const dashboardRoute = getDashboardRoute(user.role);
   const isProvider = user.role === "provider" && Boolean(user.provider);
@@ -319,7 +315,7 @@ export const ProfilePage = () => {
 
               <div className="profile-badges">
                 <span className="profile-badge">{roleLabel}</span>
-                <span className="profile-badge">{tenantLabel}</span>
+                <span className="profile-badge">{workspaceLabel}</span>
                 {isProvider ? (
                   <span
                     className={
@@ -350,16 +346,16 @@ export const ProfilePage = () => {
                   <strong>{roleLabel}</strong>
                 </article>
                 <article>
-                  <span>User ID</span>
-                  <strong>#{user.id}</strong>
-                </article>
-                <article>
-                  <span>Tenant</span>
-                  <strong>{user.tenantId ? `#${user.tenantId}` : "-"}</strong>
-                </article>
-                <article>
                   <span>Workspace</span>
-                  <strong>{isProvider ? "Provider" : roleLabel}</strong>
+                  <strong>{workspaceLabel}</strong>
+                </article>
+                <article>
+                  <span>Email</span>
+                  <strong>{user.email}</strong>
+                </article>
+                <article>
+                  <span>Phone</span>
+                  <strong>{user.phone || "No phone number on file yet."}</strong>
                 </article>
               </div>
             </aside>
@@ -373,7 +369,7 @@ export const ProfilePage = () => {
                     <span className="eyebrow">Overview</span>
                     <h2>Account information</h2>
                   </div>
-                  <p>Real user data loaded from `GET /users/me`.</p>
+                  <p>Review the main account details synced to your profile.</p>
                 </div>
 
                 <div className="profile-info-grid">
@@ -414,10 +410,6 @@ export const ProfilePage = () => {
                     <h3>Access & identity</h3>
                     <dl className="profile-definition-list">
                       <div>
-                        <dt>User ID</dt>
-                        <dd>{user.id}</dd>
-                      </div>
-                      <div>
                         <dt>Role</dt>
                         <dd>{roleLabel}</dd>
                       </div>
@@ -432,8 +424,8 @@ export const ProfilePage = () => {
                     <h3>Workspace context</h3>
                     <dl className="profile-definition-list">
                       <div>
-                        <dt>Tenant</dt>
-                        <dd>{tenantLabel}</dd>
+                        <dt>Workspace</dt>
+                        <dd>{workspaceLabel}</dd>
                       </div>
                       <div>
                         <dt>Phone</dt>

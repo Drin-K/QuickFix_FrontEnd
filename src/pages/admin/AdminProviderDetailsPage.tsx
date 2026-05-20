@@ -338,7 +338,7 @@ export const AdminProviderDetailsPage = () => {
             Back to providers
           </Link>
 
-          <div className="admin-providers__header" style={{ marginTop: "1rem" }}>
+          <div className="admin-providers__header admin-providers__header--spaced">
             <div>
               <span className="eyebrow">Provider details</span>
               <h1>{provider.displayName}</h1>
@@ -379,7 +379,7 @@ export const AdminProviderDetailsPage = () => {
             </div>
           ) : null}
 
-          <div className="service-details__content" style={{ marginTop: "1rem" }}>
+          <div className="service-details__content service-details__content--spaced">
             <div className="service-details__panel">
               <h2>Profile overview</h2>
               <p>
@@ -541,7 +541,7 @@ export const AdminProviderDetailsPage = () => {
               <span>{provider.type === "company" ? "Business profile" : "Personal profile"}</span>
             </div>
 
-            <div className="service-details__panel" style={{ margin: "1rem" }}>
+            <div className="service-details__panel service-details__panel--inset">
               {provider.type === "company" ? (
                 companyDetails ? (
                   <div className="service-details__meta-list">
