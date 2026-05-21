@@ -2744,6 +2744,40 @@
   gap: 1rem;
 }
 
+.client-bookings-state {
+  display: grid;
+  gap: 0.55rem;
+  max-width: 660px;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.client-bookings-state strong {
+  color: var(--color-heading);
+  font-size: 1rem;
+}
+
+.client-bookings-state p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.client-bookings-state--error {
+  border-color: rgba(192, 57, 43, 0.24);
+}
+
+.client-bookings-state--error p {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.client-bookings-state .button {
+  justify-self: start;
+  margin-top: 0.35rem;
+}
+
 .booking-list-card {
   padding: 1.5rem;
   background: var(--color-surface);

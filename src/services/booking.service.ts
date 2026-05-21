@@ -7,19 +7,52 @@ import type {
   CreateBookingPayload,
 } from "@/types/booking.types";
 
-export const createBooking = (
-  payload: CreateBookingPayload,
-): Promise<BookingApiItem> =>
+type BookingsApiResponse =
+  | BookingApiItem[]
+  | {
+      bookings?: BookingApiItem[];
+      data?: BookingApiItem[];
+    }
+  | null;
+
+const normalizeBookingsResponse = (response: BookingsApiResponse): BookingApiItem[] => {
+  if (Array.isArray(response)) {
+    return response;
+  }
+
+  if (response?.bookings && Array.isArray(response.bookings)) {
+    return response.bookings;
+  }
+
+  if (response?.data && Array.isArray(response.data)) {
+    return response.data;
+  }
+
+  return [];
+};
+
+export const createBooking = (payload: CreateBookingPayload): Promise<BookingApiItem> =>
   api.post<BookingApiItem>("/bookings", {
     body: payload,
     requireAuth: true,
   });
 
-export const getMyBookings = (): Promise<BookingApiItem[]> =>
-  api.get<BookingApiItem[]>("/bookings/my", { requireAuth: true });
+export const getMyBookings = async (): Promise<BookingApiItem[]> => {
+  const response = await api.get<BookingsApiResponse>("/bookings/my", {
+    requireAuth: true,
+    tenantId: null,
+  });
 
-export const getProviderBookings = (): Promise<BookingApiItem[]> =>
-  api.get<BookingApiItem[]>("/provider/bookings", { requireAuth: true });
+  return normalizeBookingsResponse(response);
+};
+
+export const getProviderBookings = async (): Promise<BookingApiItem[]> => {
+  const response = await api.get<BookingsApiResponse>("/provider/bookings", {
+    requireAuth: true,
+  });
+
+  return normalizeBookingsResponse(response);
+};
 
 export const updateBookingStatus = (
   bookingId: number,
@@ -49,4 +82,3 @@ export const assistBookingWithAi = async (
     throw error;
   }
 };
-
