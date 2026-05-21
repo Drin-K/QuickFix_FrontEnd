@@ -79,6 +79,7 @@ export const Navbar = () => {
           { label: "Home", to: homeRoute },
           { label: "Marketplace", to: routePaths.services },
           ...(authenticated ? [{ label: "Profile", to: routePaths.profile }] : []),
+          ...(isClient ? [{ label: "AI Assist", to: routePaths.clientAiAssist }] : []),
           ...(isClient ? [{ label: "My Bookings", to: routePaths.myBookings }] : []),
           ...(isClient ? [{ label: "Favorites", to: routePaths.favorites }] : []),
           ...(!isClient && !isProvider && !isAdmin && authenticated

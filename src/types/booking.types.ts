@@ -72,3 +72,66 @@ export type BookingApiItem = {
   } | null;
   review: BookingReview | null;
 };
+
+export type BookingAssistPayload = {
+  problemDescription: string;
+  budgetHint?: number;
+  currency?: string;
+  maxRecommendedServices?: number;
+};
+
+export type BookingAssistUrgency = "low" | "medium" | "high" | "emergency";
+
+export type BookingAssistRecommendedService = {
+  id: number;
+  tenantId: number;
+  title: string;
+  description: string | null;
+  category: {
+    id: number;
+    name: string;
+  };
+  provider: {
+    id: number;
+    displayName: string;
+    averageRating: number | null;
+    isVerified: boolean;
+  };
+  basePrice: number;
+  matchScore: number;
+  reason: string;
+};
+
+export type BookingAssistResponse = {
+  ticket: {
+    title: string;
+    category: {
+      id: number;
+      name: string;
+    } | null;
+    urgency: BookingAssistUrgency;
+    complexityScore: number;
+    expectedDurationHours: number;
+    suggestedMaterials: string[];
+  };
+  estimate: {
+    currency: string;
+    min: number;
+    max: number;
+    confidence: "low" | "medium" | "high";
+    reasoning: string;
+  };
+  recommendedServices: BookingAssistRecommendedService[];
+  triageReasoning: string;
+  personalization?: {
+    applied: boolean;
+    favoriteProvidersUsed: number;
+    categoryHistoryUsed: number;
+  };
+  modelSource: "openai" | "fallback";
+  generatedAt: string;
+  bookingFlow?: {
+    tenantId: number;
+    suggestedAction: "select_service_and_book" | "provide_more_problem_details";
+  };
+};

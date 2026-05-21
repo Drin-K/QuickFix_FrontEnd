@@ -5,6 +5,7 @@ export const routePaths = {
   register: "/register",
   profile: "/profile",
   clientHome: "/client-home",
+  clientAiAssist: "/client/ai-assist",
   myBookings: "/client/bookings",
   favorites: "/client/favorites",
   providerHome: "/provider-home",

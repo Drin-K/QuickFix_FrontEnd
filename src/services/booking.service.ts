@@ -1,5 +1,11 @@
-import { api } from "@/api/api";
-import type { BookingApiItem, BookingStatus, CreateBookingPayload } from "@/types/booking.types";
+import { ApiError, api } from "@/api/api";
+import type {
+  BookingApiItem,
+  BookingAssistPayload,
+  BookingAssistResponse,
+  BookingStatus,
+  CreateBookingPayload,
+} from "@/types/booking.types";
 
 export const createBooking = (
   payload: CreateBookingPayload,
@@ -23,4 +29,24 @@ export const updateBookingStatus = (
     body: { status },
     requireAuth: true,
   });
+
+export const assistBookingWithAi = async (
+  payload: BookingAssistPayload,
+): Promise<BookingAssistResponse> => {
+  try {
+    return await api.post<BookingAssistResponse>("/bookings/assist", {
+      body: payload,
+      requireAuth: true,
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return api.post<BookingAssistResponse>("/ai/triage", {
+        body: payload,
+        requireAuth: true,
+      });
+    }
+
+    throw error;
+  }
+};
 
