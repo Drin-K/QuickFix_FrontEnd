@@ -11,6 +11,13 @@ const clientStats = [
 
 const clientActions = [
   {
+    title: "AI booking assist",
+    description:
+      "Describe your problem like chat and get a structured ticket plus smart service recommendations.",
+    label: "Open AI assist",
+    to: routePaths.clientAiAssist,
+  },
+  {
     title: "Find a service",
     description: "Browse the marketplace and choose the right service for your home.",
     label: "Explore services",
@@ -54,6 +61,9 @@ export const ClientHomePage = () => {
               </p>
 
               <div className="workspace-hero__actions">
+                <NavLink className="button" to={routePaths.clientAiAssist}>
+                  AI Assist
+                </NavLink>
                 <NavLink className="button" to={routePaths.services}>
                   Book a service
                 </NavLink>

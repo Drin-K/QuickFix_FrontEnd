@@ -13,6 +13,7 @@ import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ClientHomePage } from "@/pages/client/ClientHomePage";
 import { DashboardPage } from "@/pages/client/DashboardPage";
 import { FavoritesPage } from "@/pages/client/FavoritesPage";
+import { ClientAiAssistPage } from "@/pages/client/ClientAiAssistPage";
 import { MyBookingsPage } from "@/pages/client/MyBookingsPage";
 import { ProviderHomePage } from "@/pages/provider/ProviderHomePage";
 import { AvailabilityPage } from "@/pages/provider/AvailabilityPage";
@@ -78,6 +79,16 @@ export const AppRouter = () => {
           <ProtectedRoute>
             <RoleRoute allowedRoles={["client"]}>
               <FavoritesPage />
+            </RoleRoute>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path={routePaths.clientAiAssist}
+        element={
+          <ProtectedRoute>
+            <RoleRoute allowedRoles={["client"]}>
+              <ClientAiAssistPage />
             </RoleRoute>
           </ProtectedRoute>
         }
