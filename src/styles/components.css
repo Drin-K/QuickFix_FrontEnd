@@ -2606,7 +2606,11 @@
 .auth-card {
   order: 1;
   padding: 2.25rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(251, 248, 243, 0.94));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(251, 248, 243, 0.94)
+  );
 }
 
 .auth-card__header h2 {
@@ -3448,6 +3452,26 @@
 
 .provider-booking-notes {
   margin-top: 1rem;
+  color: var(--color-muted);
+}
+
+.provider-bookings-empty {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 640px;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.provider-bookings-empty strong {
+  color: var(--color-heading);
+  font-size: 1rem;
+}
+
+.provider-bookings-empty p {
+  margin: 0;
   color: var(--color-muted);
 }
 

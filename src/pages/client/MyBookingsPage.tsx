@@ -14,7 +14,9 @@ export const MyBookingsPage = () => {
   const [bookings, setBookings] = useState<BookingApiItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-  const [reviewSuccessMessages, setReviewSuccessMessages] = useState<Record<number, string>>({});
+  const [reviewSuccessMessages, setReviewSuccessMessages] = useState<
+    Record<number, string>
+  >({});
 
   const sortedBookings = useMemo(() => {
     return [...bookings].sort(
@@ -50,7 +52,7 @@ export const MyBookingsPage = () => {
 
     if (!tenantId) {
       setErrorMessage(
-        "Select a service from a tenant-aware link first so we know which tenant to load bookings from.",
+        "Choose a service first, then your bookings for that service will appear here.",
       );
       setIsLoading(false);
       return;
@@ -107,7 +109,7 @@ export const MyBookingsPage = () => {
             <p className="auth-form__error">{errorMessage}</p>
           ) : null}
           {!isLoading && !errorMessage && bookings.length === 0 ? (
-            <p>You do not have any bookings in the current tenant yet.</p>
+            <p>You do not have any bookings yet.</p>
           ) : null}
 
           <div className="bookings-list">
@@ -176,7 +178,8 @@ export const MyBookingsPage = () => {
                           <span>{formatDateTime(booking.review.createdAt)}</span>
                         </div>
                         <p>
-                          {booking.review.comment?.trim() || "No written comment was added."}
+                          {booking.review.comment?.trim() ||
+                            "No written comment was added."}
                         </p>
                       </div>
                     ) : null}
