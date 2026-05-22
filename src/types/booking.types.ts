@@ -48,7 +48,7 @@ export type BookingApiItem = {
   id: number;
   tenantId: number;
   bookingDate: string;
-  totalPrice: string;
+  totalPrice: string | number | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
