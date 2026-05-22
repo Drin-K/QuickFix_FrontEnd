@@ -110,7 +110,6 @@ export const CreateServicePage = () => {
           <section className="auth-card my-services-form-card my-services-form-card--standalone">
             <div className="auth-card__header">
               <h2>Service details</h2>
-              <p>{isLoading ? "Loading categories..." : "Ready"}</p>
             </div>
 
             {requiresVerification ? (
@@ -131,9 +130,13 @@ export const CreateServicePage = () => {
               submitLabel="Create service"
               submittingLabel="Creating..."
               isSubmitting={isSubmitting}
-              isSubmitDisabled={requiresVerification}
+              isSubmitDisabled={requiresVerification || isLoading}
               submitDisabledMessage={
-                requiresVerification ? verificationMessage : undefined
+                requiresVerification
+                  ? verificationMessage
+                  : isLoading
+                    ? "Loading categories..."
+                    : undefined
               }
               errorMessage={errorMessage}
               successMessage={successMessage}

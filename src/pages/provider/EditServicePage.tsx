@@ -147,7 +147,6 @@ export const EditServicePage = () => {
           <section className="auth-card my-services-form-card my-services-form-card--standalone">
             <div className="auth-card__header">
               <h2>Service details</h2>
-              <p>{isLoading ? "Loading service details..." : "Ready"}</p>
             </div>
 
             {isLoading ? <p>Loading service...</p> : null}

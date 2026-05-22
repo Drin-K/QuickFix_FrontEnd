@@ -150,7 +150,6 @@ export const AvailabilityPage = () => {
           <div className="auth-card availability-card">
             <div className="auth-card__header">
               <h2>Your existing slots</h2>
-              <p>{loading ? "Loading slots..." : `${slots.length} slot(s) found.`}</p>
             </div>
 
             {slots.length === 0 && !loading ? (

@@ -115,7 +115,6 @@ export const MyServicesPage = () => {
             <div className="section-heading my-services-list__heading">
               <span className="eyebrow">Provider listings</span>
               <h2>Your current services</h2>
-              <p>{isLoading ? "Loading services..." : `${services.length} service(s)`}</p>
             </div>
 
             {errorMessage ? <p className="auth-form__error">{errorMessage}</p> : null}
