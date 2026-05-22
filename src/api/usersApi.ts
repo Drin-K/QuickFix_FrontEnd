@@ -16,5 +16,33 @@ export type MeResponse = AuthUser & {
   } | null;
 };
 
+export type UpdateMePayload = {
+  fullName: string;
+  phone?: string | null;
+};
+
+export type ChangePasswordPayload = {
+  currentPassword: string;
+  newPassword: string;
+};
+
+export type ChangePasswordResponse = {
+  message: string;
+};
+
 export const getMe = (): Promise<MeResponse> =>
   api.get<MeResponse>("/users/me", { requireAuth: true });
+
+export const updateMe = (payload: UpdateMePayload): Promise<MeResponse> =>
+  api.put<MeResponse>("/users/me", {
+    body: payload,
+    requireAuth: true,
+  });
+
+export const changePassword = (
+  payload: ChangePasswordPayload,
+): Promise<ChangePasswordResponse> =>
+  api.patch<ChangePasswordResponse>("/users/me/password", {
+    body: payload,
+    requireAuth: true,
+  });

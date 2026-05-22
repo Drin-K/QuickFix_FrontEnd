@@ -13,10 +13,6 @@ export const ClientLayout = ({ children }: PropsWithChildren) => {
             <div className="role-layout__intro">
               <span className="eyebrow">Client area</span>
               <h1>Your booking workspace</h1>
-              <p>
-                Keep client tools, reservations, and service activity in one dedicated
-                place without mixing them with the public landing pages.
-              </p>
             </div>
           </div>
         </section>

@@ -2981,9 +2981,9 @@
 
 .profile-hero__content p,
 .profile-panel__header p,
-.profile-info-card p,
 .profile-form__status span,
 .profile-health-list span,
+.profile-readonly-card span,
 .profile-summary-card p,
 .profile-state-card p {
   color: var(--color-muted);
@@ -3066,7 +3066,8 @@
 .profile-summary-grid article,
 .profile-info-card,
 .profile-section-card,
-.profile-feedback {
+.profile-feedback,
+.profile-readonly-card {
   border: 1px solid var(--color-border);
   border-radius: 0.85rem;
   background: rgba(255, 255, 255, 0.72);
@@ -3178,6 +3179,12 @@
 .profile-form {
   display: grid;
   gap: 1rem;
+}
+
+.profile-readonly-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.1rem;
 }
 
 .profile-form__toolbar,

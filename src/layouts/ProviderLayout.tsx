@@ -13,10 +13,6 @@ export const ProviderLayout = ({ children }: PropsWithChildren) => {
             <div className="role-layout__intro">
               <span className="eyebrow">Provider area</span>
               <h1>Manage your services and demand</h1>
-              <p>
-                This workspace is reserved for provider operations, listings, and client
-                activity after sign-in.
-              </p>
             </div>
           </div>
         </section>

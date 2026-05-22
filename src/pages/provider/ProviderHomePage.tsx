@@ -18,19 +18,16 @@ const providerStats = [
 const providerActions = [
   {
     title: "Manage bookings",
-    description: "Review client requests and update each booking as work moves forward.",
     label: "Open bookings",
     to: routePaths.providerBookings,
   },
   {
     title: "Set availability",
-    description: "Keep your working hours clear so clients can pick the right time.",
     label: "Edit availability",
     to: routePaths.providerAvailability,
   },
   {
     title: "Update profile",
-    description: "Review your account information and keep contact details current.",
     label: "Open profile",
     to: routePaths.profile,
   },
@@ -84,10 +81,6 @@ export const ProviderHomePage = () => {
             <div>
               <span className="eyebrow">Provider workspace</span>
               <h1>Good to see you, {displayName}.</h1>
-              <p>
-                Keep bookings, availability, and client demand organized so every service
-                request is easier to manage.
-              </p>
 
               <div className="workspace-hero__actions">
                 <NavLink className="button" to={routePaths.providerBookings}>
@@ -105,7 +98,6 @@ export const ProviderHomePage = () => {
             <aside className="workspace-summary-card">
               <span>Today focus</span>
               <strong>Confirm pending jobs and keep your schedule current.</strong>
-              <p>Small updates here help clients book with more confidence.</p>
             </aside>
           </div>
 
@@ -150,7 +142,6 @@ export const ProviderHomePage = () => {
               <article className="workspace-action-card" key={action.title}>
                 <div>
                   <h2>{action.title}</h2>
-                  <p>{action.description}</p>
                 </div>
                 <NavLink className="workspace-card-link" to={action.to}>
                   {action.label}
