@@ -74,10 +74,6 @@ export const FavoritesPage = () => {
           <div className="section-heading">
             <span className="eyebrow">Favorite providers</span>
             <h1>Your saved providers</h1>
-            <p>
-              Keep the providers you trust in one place, then return to the marketplace
-              whenever you are ready to book a service.
-            </p>
           </div>
 
           {isLoading ? <p>Loading your favorites...</p> : null}
@@ -87,10 +83,6 @@ export const FavoritesPage = () => {
           {!isLoading && !errorMessage && favorites.length === 0 ? (
             <div className="favorites-page__empty">
               <h2>No favorite providers yet</h2>
-              <p>
-                Save providers from service cards or service details and they will show up
-                here.
-              </p>
               <Link className="button" to={routePaths.services}>
                 Explore marketplace
               </Link>
@@ -115,12 +107,6 @@ export const FavoritesPage = () => {
                     {favorite.provider.isVerified ? "Verified" : "Pending verification"}
                   </span>
                 </div>
-
-                <p>
-                  {favorite.provider.description ??
-                    "This provider has not added a public description yet."}
-                </p>
-
                 <div className="favorite-provider-card__meta">
                   <div>
                     <strong>Verification</strong>

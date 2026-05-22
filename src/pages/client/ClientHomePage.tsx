@@ -12,32 +12,26 @@ const clientStats = [
 const clientActions = [
   {
     title: "AI booking assist",
-    description:
-      "Describe your problem like chat and get a structured ticket plus smart service recommendations.",
     label: "Open AI assist",
     to: routePaths.clientAiAssist,
   },
   {
     title: "Find a service",
-    description: "Browse the marketplace and choose the right service for your home.",
     label: "Explore services",
     to: routePaths.services,
   },
   {
     title: "Track bookings",
-    description: "Follow request status, appointment details, and completed jobs.",
     label: "View bookings",
     to: routePaths.myBookings,
   },
   {
     title: "Save favorites",
-    description: "Keep trusted providers nearby so you can book them again quickly.",
     label: "View favorites",
     to: routePaths.favorites,
   },
   {
     title: "Keep profile ready",
-    description: "Make sure your account details are ready before the next request.",
     label: "Open profile",
     to: routePaths.profile,
   },
@@ -75,7 +69,6 @@ export const ClientHomePage = () => {
             <aside className="workspace-summary-card">
               <span>Next best step</span>
               <strong>Compare providers before sending your next request.</strong>
-              <p>Choose a category, review service details, and continue into booking.</p>
             </aside>
           </div>
 
@@ -93,7 +86,6 @@ export const ClientHomePage = () => {
               <article className="workspace-action-card" key={action.title}>
                 <div>
                   <h2>{action.title}</h2>
-                  <p>{action.description}</p>
                 </div>
                 <NavLink className="workspace-card-link" to={action.to}>
                   {action.label}
@@ -106,7 +98,6 @@ export const ClientHomePage = () => {
             <div>
               <span className="eyebrow">Popular starting points</span>
               <h2>Need help today?</h2>
-              <p>Most clients start by checking these categories before creating a request.</p>
             </div>
             <div className="workspace-pill-list">
               <span>Electrical</span>

@@ -109,10 +109,6 @@ export const ClientAiAssistPage = () => {
           <div className="section-heading">
             <span className="eyebrow">AI Booking Assist</span>
             <h1 className="page-placeholder__title">Describe the issue like chat.</h1>
-            <p>
-              Write your problem in natural language and we will return a structured ticket,
-              realistic price range, and best matching marketplace services.
-            </p>
           </div>
 
           <div className="ai-assist-layout">
@@ -120,7 +116,6 @@ export const ClientAiAssistPage = () => {
               {messages.length === 0 ? (
                 <div className="ai-assist-empty">
                   <strong>Start with one prompt.</strong>
-                  <p>Use one of these ideas or write your own.</p>
                   <div className="ai-assist-prompt-ideas">
                     {promptIdeas.map((idea) => (
                       <button
@@ -191,9 +186,7 @@ export const ClientAiAssistPage = () => {
                             <div className="ai-assist-services">
                               <h3>Recommended services</h3>
                               {result.recommendedServices.length === 0 ? (
-                                <p>
-                                  No direct matches yet. Try adding more details in your prompt.
-                                </p>
+                                <p>No direct matches yet.</p>
                               ) : (
                                 <div className="ai-assist-service-list">
                                   {result.recommendedServices.map((service) => (
@@ -239,8 +232,6 @@ export const ClientAiAssistPage = () => {
 
             <aside className="ai-assist-composer-card">
               <h2>Send a prompt</h2>
-              <p>Explain symptoms, location, urgency, and anything already tried.</p>
-
               <form className="ai-assist-form" noValidate onSubmit={handleSubmit}>
                 <label className="auth-form__field">
                   <span>Problem prompt</span>

@@ -124,13 +124,11 @@ export const MyBookingsPage = () => {
           <div className="section-heading">
             <span className="eyebrow">My bookings</span>
             <h1 className="page-placeholder__title">Your bookings</h1>
-            <p>Review the bookings created from your account in one place.</p>
           </div>
 
           {isLoading ? (
             <div className="client-bookings-state" role="status">
               <strong>Loading your bookings</strong>
-              <p>We are checking the latest booking activity for your account.</p>
             </div>
           ) : null}
           {!isLoading && errorMessage ? (
@@ -152,10 +150,6 @@ export const MyBookingsPage = () => {
           {!isLoading && !errorMessage && bookings.length === 0 ? (
             <div className="client-bookings-state" role="status">
               <strong>No bookings yet</strong>
-              <p>
-                Book a service from the marketplace and it will appear here with its
-                provider, date, status, and price.
-              </p>
             </div>
           ) : null}
 
@@ -207,13 +201,6 @@ export const MyBookingsPage = () => {
                       <div className="booking-review-section__header">
                         <div>
                           <strong>Review</strong>
-                          <p>
-                            {booking.review
-                              ? "Your feedback has been saved for this completed booking."
-                              : canCreateReview
-                                ? "Leave one review for this completed booking."
-                                : "Reviews unlock only after the booking reaches completed status."}
-                          </p>
                         </div>
                       </div>
 
@@ -245,10 +232,7 @@ export const MyBookingsPage = () => {
                       ) : null}
 
                       {!booking.review && !canCreateReview ? (
-                        <p className="booking-review-note">
-                          Complete bookings can be reviewed once. Pending and confirmed
-                          bookings cannot receive reviews yet.
-                        </p>
+                        <p className="booking-review-note">Review available after completion.</p>
                       ) : null}
                     </section>
                   </article>

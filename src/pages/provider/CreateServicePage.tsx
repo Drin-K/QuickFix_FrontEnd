@@ -104,27 +104,19 @@ export const CreateServicePage = () => {
             <div>
               <span className="eyebrow">Create service</span>
               <h1>Add a new service to your provider listings.</h1>
-              <p>
-                Fill in the core details customers need before they book this service.
-              </p>
             </div>
           </div>
 
           <section className="auth-card my-services-form-card my-services-form-card--standalone">
             <div className="auth-card__header">
               <h2>Service details</h2>
-              <p>
-                {isLoading
-                  ? "Loading categories..."
-                  : "Choose a category, set a base price, and publish when ready."}
-              </p>
+              <p>{isLoading ? "Loading categories..." : "Ready"}</p>
             </div>
 
             {requiresVerification ? (
               <div className="provider-setup-verification">
                 <span>Verification required</span>
                 <strong>Verify your provider profile before creating services.</strong>
-                <p>{verificationMessage}</p>
                 <Link
                   className="workspace-card-link"
                   to={routePaths.providerVerification}

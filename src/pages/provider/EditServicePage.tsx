@@ -141,21 +141,13 @@ export const EditServicePage = () => {
             <div>
               <span className="eyebrow">Edit service</span>
               <h1>Update {serviceTitle}.</h1>
-              <p>
-                Keep pricing, category, description, and visibility aligned with your
-                offer.
-              </p>
             </div>
           </div>
 
           <section className="auth-card my-services-form-card my-services-form-card--standalone">
             <div className="auth-card__header">
               <h2>Service details</h2>
-              <p>
-                {isLoading
-                  ? "Loading service details..."
-                  : "Review the current values and save the updated service."}
-              </p>
+              <p>{isLoading ? "Loading service details..." : "Ready"}</p>
             </div>
 
             {isLoading ? <p>Loading service...</p> : null}
@@ -164,7 +156,6 @@ export const EditServicePage = () => {
               <div className="provider-setup-verification">
                 <span>Verification required</span>
                 <strong>Publish is disabled until your profile is verified.</strong>
-                <p>{verificationMessage}</p>
               </div>
             ) : null}
 
