@@ -55,10 +55,6 @@ export const ClientHomePage = () => {
             <div>
               <span className="eyebrow">Client workspace</span>
               <h1>Welcome back, {firstName}.</h1>
-              <p>
-                Start a new request, review bookings, and keep your home service activity
-                organized from one clean place.
-              </p>
 
               <div className="workspace-hero__actions">
                 <NavLink className="button" to={routePaths.clientAiAssist}>
