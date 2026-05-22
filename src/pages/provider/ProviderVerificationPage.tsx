@@ -174,10 +174,6 @@ export const ProviderVerificationPage = () => {
             <div>
               <span className="eyebrow">Provider verification</span>
               <h1>Manage documents and verification readiness.</h1>
-              <p>
-                Keep identity, license, or business files organized so the provider profile
-                can move through review with a clear status.
-              </p>
             </div>
 
             <aside className="provider-verification-status">
@@ -187,11 +183,6 @@ export const ProviderVerificationPage = () => {
               <strong>
                 {isVerified ? "Your profile is verified." : "Verification is still pending."}
               </strong>
-              <p>
-                {isSetupComplete
-                  ? "Provider setup is complete. Documents determine the next verification step."
-                  : "Complete provider setup before final verification can be reviewed."}
-              </p>
             </aside>
           </div>
 
@@ -215,7 +206,6 @@ export const ProviderVerificationPage = () => {
               <div className="provider-verification-panel__header">
                 <span className="eyebrow">Documents</span>
                 <h2>Verification documents</h2>
-                <p>Add files that prove your provider identity, certification, or company status.</p>
               </div>
 
               <form className="provider-verification-form" onSubmit={handleSubmit}>
@@ -268,7 +258,6 @@ export const ProviderVerificationPage = () => {
                 {isLoading ? (
                   <div className="provider-documents-empty">
                     <strong>Loading documents...</strong>
-                    <p>Verification data is being loaded from the backend.</p>
                   </div>
                 ) : documents.length ? (
                   documents.map((document) => (
@@ -302,7 +291,6 @@ export const ProviderVerificationPage = () => {
                 ) : (
                   <div className="provider-documents-empty">
                     <strong>No documents added yet.</strong>
-                    <p>Add at least one document to move verification into review.</p>
                   </div>
                 )}
               </div>
@@ -312,10 +300,6 @@ export const ProviderVerificationPage = () => {
               <div className="provider-verification-panel__header">
                 <span className="eyebrow">Verification status</span>
                 <h2>{statusLabel}</h2>
-                <p>
-                  The status is calculated from provider setup, submitted documents, and the
-                  verified flag stored through the provider service.
-                </p>
               </div>
 
               <div className="provider-verification-checklist">
@@ -332,13 +316,6 @@ export const ProviderVerificationPage = () => {
 
               <div className="provider-verification-next-step">
                 <strong>Next step</strong>
-                <p>
-                  {isVerified
-                    ? "Keep documents current when licenses or company records change."
-                    : documents.length > 0
-                      ? "Wait for review or update documents if a newer file is available."
-                      : "Upload the first verification document to start the review state."}
-                </p>
                 <NavLink className="workspace-card-link" to={returnTo}>
                   Back to provider setup
                 </NavLink>

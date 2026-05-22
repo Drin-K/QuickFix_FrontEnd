@@ -90,9 +90,6 @@ export const MyServicesPage = () => {
             <div>
               <span className="eyebrow">My services</span>
               <h1>Manage the services you publish in the marketplace.</h1>
-              <p>
-                Review, edit, or remove the services attached to your provider profile.
-              </p>
               <div className="my-services-hero__actions">
                 <Link className="button" to={routePaths.providerServiceCreate}>
                   Create service
@@ -118,11 +115,7 @@ export const MyServicesPage = () => {
             <div className="section-heading my-services-list__heading">
               <span className="eyebrow">Provider listings</span>
               <h2>Your current services</h2>
-              <p>
-                {isLoading
-                  ? "Loading your provider services..."
-                  : `${services.length} service(s) found for your provider account.`}
-              </p>
+              <p>{isLoading ? "Loading services..." : `${services.length} service(s)`}</p>
             </div>
 
             {errorMessage ? <p className="auth-form__error">{errorMessage}</p> : null}
@@ -133,7 +126,6 @@ export const MyServicesPage = () => {
             {!isLoading && services.length === 0 ? (
               <div className="my-services-empty">
                 <h3>No services yet</h3>
-                <p>Create your first service to make it available for customers.</p>
                 <Link className="button" to={routePaths.providerServiceCreate}>
                   Create service
                 </Link>
@@ -160,12 +152,6 @@ export const MyServicesPage = () => {
                       {service.isActive ? "Active" : "Inactive"}
                     </span>
                   </div>
-
-                  <p>
-                    {service.description ??
-                      "No description has been added for this service yet."}
-                  </p>
-
                   <div className="my-service-card__meta">
                     <strong>EUR {service.basePrice}</strong>
                     <span>

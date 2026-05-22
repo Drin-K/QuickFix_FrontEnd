@@ -97,7 +97,6 @@ export const ProviderBookingsPage = () => {
           <div className="section-heading">
             <span className="eyebrow">Provider bookings</span>
             <h1 className="page-placeholder__title">Bookings for your services</h1>
-            <p>Review requests from clients and update booking statuses.</p>
           </div>
 
           {isLoading ? <p>Loading bookings...</p> : null}
@@ -107,10 +106,6 @@ export const ProviderBookingsPage = () => {
           {!isLoading && !errorMessage && bookings.length === 0 ? (
             <div className="provider-bookings-empty" role="status">
               <strong>No bookings yet</strong>
-              <p>
-                When clients book one of your services, their request, schedule, and
-                contact details will appear here.
-              </p>
             </div>
           ) : null}
 

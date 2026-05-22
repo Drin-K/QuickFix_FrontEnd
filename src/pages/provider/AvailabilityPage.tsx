@@ -107,13 +107,11 @@ export const AvailabilityPage = () => {
           <div className="section-heading">
             <span className="eyebrow">Availability</span>
             <h1>Manage your availability slots</h1>
-            <p>Create and remove time slots customers can book.</p>
           </div>
 
           <div className="auth-card availability-card">
             <div className="auth-card__header">
               <h2>Add a new slot</h2>
-              <p>Pick a start and end time, then save it to your availability calendar.</p>
             </div>
 
             <form className="auth-form" onSubmit={handleCreate}>
@@ -156,9 +154,7 @@ export const AvailabilityPage = () => {
             </div>
 
             {slots.length === 0 && !loading ? (
-              <p className="availability-empty">
-                No availability slots yet. Add one above to get started.
-              </p>
+              <p className="availability-empty">No availability slots yet.</p>
             ) : null}
 
             <div className="services-grid availability-slots">

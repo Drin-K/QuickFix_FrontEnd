@@ -17,7 +17,6 @@ type ProviderOption = {
   type: ProviderProfileType;
   eyebrow: string;
   title: string;
-  description: string;
 };
 
 type SetupFormState = {
@@ -38,14 +37,11 @@ const providerOptions: ProviderOption[] = [
     type: "individual",
     eyebrow: "Individual",
     title: "Independent professional",
-    description:
-      "For masters, technicians, and specialists who work under their own name.",
   },
   {
     type: "company",
     eyebrow: "Company",
     title: "Service business",
-    description: "For firms that operate under a business name or manage a service team.",
   },
 ];
 
@@ -254,11 +250,6 @@ export const ProviderSetupPage = () => {
             <div>
               <span className="eyebrow">Provider setup</span>
               <h1>Prepare your profile before verification.</h1>
-              <p>
-                Select whether you operate as an individual or company, then add the
-                details that map to the provider profile, detail tables, and verification
-                documents.
-              </p>
             </div>
             <div
               className="provider-setup__progress"
@@ -307,7 +298,6 @@ export const ProviderSetupPage = () => {
                         {option.eyebrow}
                       </span>
                       <strong>{option.title}</strong>
-                      <p>{option.description}</p>
                     </button>
                   );
                 })}
@@ -318,7 +308,6 @@ export const ProviderSetupPage = () => {
               <div className="provider-setup-section__header">
                 <span className="eyebrow">Provider profile</span>
                 <h2>Basic public details</h2>
-                <p>These fields match the shared provider profile clients will see.</p>
               </div>
 
               <div className="provider-setup-details__grid">
@@ -366,11 +355,6 @@ export const ProviderSetupPage = () => {
               <div className="provider-setup-section__header">
                 <span className="eyebrow">{selectedOption?.eyebrow} details</span>
                 <h2>{isCompany ? "Company information" : "Professional information"}</h2>
-                <p>
-                  {isCompany
-                    ? "These fields align with provider_company_details."
-                    : "These fields align with provider_individual_details."}
-                </p>
               </div>
 
               {isCompany ? (
@@ -452,10 +436,6 @@ export const ProviderSetupPage = () => {
               <div className="provider-setup-section__header">
                 <span className="eyebrow">Verification documents</span>
                 <h2>Prepare documents for the next verification step.</h2>
-                <p>
-                  Open the verification documents page from here, submit your documents,
-                  and you will return to setup after submission.
-                </p>
               </div>
 
               <div className="provider-setup-section__actions">
@@ -473,10 +453,6 @@ export const ProviderSetupPage = () => {
               <div className="provider-setup-verification">
                 <span>Setup saved</span>
                 <strong>Your provider profile is ready, but not verified yet.</strong>
-                <p>
-                  Your setup details are saved. Use the verification documents button
-                  above when you need to add or update review files.
-                </p>
               </div>
             ) : null}
 

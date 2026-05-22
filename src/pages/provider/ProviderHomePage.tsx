@@ -127,11 +127,6 @@ export const ProviderHomePage = () => {
                     ? "Your provider profile is ready."
                     : "You are not set up yet."}
                 </h2>
-                <p>
-                  {setupComplete
-                    ? "Your basic provider details are saved. Verification is the next step before clients fully trust the profile."
-                    : "Choose whether you work as an individual or company, then add the details clients need before booking."}
-                </p>
               </div>
               <NavLink className="workspace-card-link" to={routePaths.providerSetup}>
                 {setupComplete ? "Review setup" : "Start setup"}
