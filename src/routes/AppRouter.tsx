@@ -24,6 +24,7 @@ import { MyServicesPage } from "@/pages/provider/MyServicesPage";
 import { ProviderSetupPage } from "@/pages/provider/ProviderSetupPage";
 import { ProviderVerificationPage } from "@/pages/provider/ProviderVerificationPage";
 import { HomePage } from "@/pages/public/HomePage";
+import { ProviderProfilePage } from "@/pages/public/ProviderProfilePage";
 import { ServicesPage } from "@/pages/public/ServicesPage";
 import { ServiceDetailsPage } from "@/pages/public/ServiceDetailsPage";
 import { ProfilePage } from "@/pages/common/ProfilePage";
@@ -260,6 +261,14 @@ export const AppRouter = () => {
         element={
           <PublicRoute>
             <ServiceDetailsPage />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path={routePaths.providerProfile}
+        element={
+          <PublicRoute>
+            <ProviderProfilePage />
           </PublicRoute>
         }
       />

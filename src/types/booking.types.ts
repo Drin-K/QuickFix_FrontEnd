@@ -30,10 +30,6 @@ export type CreateReviewPayload = {
 
 export type ReviewApiItem = {
   id: number;
-  tenantId: number;
-  bookingId: number;
-  clientUserId: number;
-  providerId: number;
   rating: number;
   comment: string | null;
   createdAt: string;
@@ -46,7 +42,6 @@ export type ReviewApiItem = {
 
 export type BookingApiItem = {
   id: number;
-  tenantId: number;
   bookingDate: string;
   totalPrice: string | number | null;
   notes: string | null;
@@ -84,7 +79,6 @@ export type BookingAssistUrgency = "low" | "medium" | "high" | "emergency";
 
 export type BookingAssistRecommendedService = {
   id: number;
-  tenantId: number;
   title: string;
   description: string | null;
   category: {
@@ -131,7 +125,6 @@ export type BookingAssistResponse = {
   modelSource: "openai" | "fallback";
   generatedAt: string;
   bookingFlow?: {
-    tenantId: number;
     suggestedAction: "select_service_and_book" | "provide_more_problem_details";
   };
 };

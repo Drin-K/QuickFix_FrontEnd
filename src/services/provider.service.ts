@@ -27,8 +27,6 @@ export type ProviderSetupPayload = {
 export type ProviderProfileResponse = {
   provider: {
     id: number;
-    tenantId: number;
-    ownerUserId?: number;
     type: ProviderProfileType;
     displayName: string;
     description: string | null;
@@ -41,8 +39,6 @@ export type ProviderProfileResponse = {
   };
   individualDetails: {
     id: number;
-    tenantId: number;
-    providerId: number;
     professionTitle: string;
     yearsOfExperience: number | null;
     bio: string | null;
@@ -51,8 +47,6 @@ export type ProviderProfileResponse = {
   } | null;
   companyDetails: {
     id: number;
-    tenantId: number;
-    providerId: number;
     businessName: string;
     businessNumber: string | null;
     website: string | null;
@@ -63,6 +57,42 @@ export type ProviderProfileResponse = {
 
 export type ProviderSetupResponse = ProviderProfileResponse & {
   message?: string;
+};
+
+export type PublicProviderProfile = {
+  provider: {
+    id: number;
+    type: ProviderProfileType;
+    displayName: string;
+    description: string | null;
+    isVerified: boolean;
+    averageRating: string | number | null;
+    profileTitle: string | null;
+    bio: string | null;
+    website: string | null;
+  };
+  services: Array<{
+    id: number;
+    title: string;
+    description: string | null;
+    basePrice: string;
+    category: {
+      id: number;
+      name: string;
+    } | null;
+  }>;
+  availability: Array<{
+    id: number;
+    startTime: string;
+    endTime: string;
+    isBooked: boolean;
+  }>;
+  reviews: Array<{
+    id: number;
+    rating: number;
+    comment: string | null;
+    createdAt: string;
+  }>;
 };
 
 export type ProviderDocumentDraft = {
@@ -223,6 +253,12 @@ export const setupProvider = (payload: ProviderSetupPayload) => {
 export const getProviderProfile = () => {
   return api.get<ProviderProfileResponse>("/providers/me", {
     requireAuth: true,
+  });
+};
+
+export const getPublicProviderProfile = (providerId: number) => {
+  return api.get<PublicProviderProfile>(`/providers/${providerId}/profile`, {
+    tenantId: null,
   });
 };
 

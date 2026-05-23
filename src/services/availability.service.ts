@@ -2,8 +2,6 @@ import { api } from "@/api/api";
 
 export type AvailabilitySlotApiItem = {
   id: number;
-  tenantId: number;
-  providerId: number;
   startTime: string;
   endTime: string;
   isBooked: boolean;
@@ -13,8 +11,6 @@ export type AvailabilitySlotApiItem = {
 
 export type AvailabilitySlot = {
   id: number;
-  tenantId: number;
-  providerId: number;
   startTime: string;
   endTime: string;
   isBooked: boolean;
