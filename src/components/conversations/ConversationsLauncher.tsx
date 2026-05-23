@@ -1,13 +1,9 @@
+import { useAuth } from "@/contexts/useAuth";
 import { conversationService } from "@/services/conversation.service";
 import type {
   ConversationListItem,
   ConversationMessage,
 } from "@/types/conversation.types";
-import {
-  AUTH_SESSION_CHANGED_EVENT,
-  getAuthUser,
-  isAuthenticated,
-} from "@/utils/auth";
 import {
   type FormEvent,
   useCallback,
@@ -133,9 +129,7 @@ type OpenConversationEvent = CustomEvent<{
 }>;
 
 export const ConversationsLauncher = () => {
-  const [user, setUser] = useState(() =>
-    isAuthenticated() ? getAuthUser() : null,
-  );
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [conversations, setConversations] = useState<ConversationListItem[]>([]);
@@ -159,33 +153,22 @@ export const ConversationsLauncher = () => {
     Boolean(user) && (user?.role === "client" || user?.role === "provider");
 
   useEffect(() => {
-    const syncAuthUser = () => {
-      const nextUser = isAuthenticated() ? getAuthUser() : null;
-      setUser(nextUser);
+    if (user?.role === "client" || user?.role === "provider") {
+      return;
+    }
 
-      if (nextUser?.role !== "client" && nextUser?.role !== "provider") {
-        setIsOpen(false);
-        setIsExpanded(false);
-        setConversations([]);
-        setActiveConversation(null);
-        setMessages([]);
-        setMessageError(null);
-        setDraftMessage("");
-        setUnreadConversationIds(new Set());
-        unreadConversationIdsRef.current = new Set();
-        latestRemoteMessageIdsRef.current = {};
-        hasLoadedUnreadStateRef.current = false;
-      }
-    };
-
-    window.addEventListener(AUTH_SESSION_CHANGED_EVENT, syncAuthUser);
-    window.addEventListener("storage", syncAuthUser);
-
-    return () => {
-      window.removeEventListener(AUTH_SESSION_CHANGED_EVENT, syncAuthUser);
-      window.removeEventListener("storage", syncAuthUser);
-    };
-  }, []);
+    setIsOpen(false);
+    setIsExpanded(false);
+    setConversations([]);
+    setActiveConversation(null);
+    setMessages([]);
+    setMessageError(null);
+    setDraftMessage("");
+    setUnreadConversationIds(new Set());
+    unreadConversationIdsRef.current = new Set();
+    latestRemoteMessageIdsRef.current = {};
+    hasLoadedUnreadStateRef.current = false;
+  }, [user]);
 
   const sortedConversations = useMemo(
     () =>

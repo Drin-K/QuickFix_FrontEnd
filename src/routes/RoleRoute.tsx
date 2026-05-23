@@ -1,8 +1,8 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
+import { useAuth } from "@/contexts/useAuth";
 import { routePaths } from "@/routes/routePaths";
 import type { AuthUserRole } from "@/services/auth.service";
-import { clearAuthSession, getAuthUser, isAuthenticated } from "@/utils/auth";
 
 type RoleRouteProps = {
   allowedRoles: AuthUserRole[];
@@ -10,15 +10,9 @@ type RoleRouteProps = {
 };
 
 export const RoleRoute = ({ allowedRoles, children }: RoleRouteProps) => {
-  if (!isAuthenticated()) {
-    clearAuthSession();
-    return <Navigate replace to={routePaths.login} />;
-  }
+  const { authenticated, user } = useAuth();
 
-  const user = getAuthUser();
-
-  if (!user) {
-    clearAuthSession();
+  if (!authenticated || !user) {
     return <Navigate replace to={routePaths.login} />;
   }
 

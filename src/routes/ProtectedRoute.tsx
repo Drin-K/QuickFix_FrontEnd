@@ -1,7 +1,7 @@
-﻿import type { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/useAuth";
 import { routePaths } from "@/routes/routePaths";
-import { clearAuthSession, isAuthenticated } from "@/utils/auth";
 
 type ProtectedRouteProps = {
   children: ReactNode;
@@ -9,9 +9,9 @@ type ProtectedRouteProps = {
 
 export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
   const location = useLocation();
+  const { authenticated } = useAuth();
 
-  if (!isAuthenticated()) {
-    clearAuthSession();
+  if (!authenticated) {
     return <Navigate replace state={{ from: location }} to={routePaths.login} />;
   }
 

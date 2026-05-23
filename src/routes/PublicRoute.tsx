@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "@/contexts/useAuth";
 import { routePaths } from "@/routes/routePaths";
 import type { AuthUserRole } from "@/services/auth.service";
-import { getAuthUser, isAuthenticated } from "@/utils/auth";
 
 type PublicRouteProps = {
   children: ReactNode;
@@ -24,10 +24,10 @@ const getAuthenticatedHomeRoute = (role?: AuthUserRole) => {
 
 export const PublicRoute = ({ children }: PublicRouteProps) => {
   const location = useLocation();
-  const user = getAuthUser();
+  const { authenticated, user } = useAuth();
 
   if (
-    isAuthenticated() &&
+    authenticated &&
     (location.pathname === routePaths.login || location.pathname === routePaths.register)
   ) {
     return <Navigate replace to={getAuthenticatedHomeRoute(user?.role)} />;

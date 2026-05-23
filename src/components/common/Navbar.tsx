@@ -1,28 +1,8 @@
-import { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/useAuth";
 import { routePaths } from "@/routes/routePaths";
-import {
-  AUTH_SESSION_CHANGED_EVENT,
-  clearAuthSession,
-  getAuthUser,
-  isAuthenticated,
-} from "@/utils/auth";
 
-type NavbarAuthState = {
-  authenticated: boolean;
-  authUser: ReturnType<typeof getAuthUser>;
-};
-
-const getNavbarAuthState = (): NavbarAuthState => {
-  const authenticated = isAuthenticated();
-
-  return {
-    authenticated,
-    authUser: authenticated ? getAuthUser() : null,
-  };
-};
-
-const getDisplayName = (authUser: ReturnType<typeof getAuthUser>) => {
+const getDisplayName = (authUser: ReturnType<typeof useAuth>["user"]) => {
   const fullName = authUser?.fullName?.trim();
 
   if (fullName) {
@@ -38,7 +18,7 @@ const getDisplayName = (authUser: ReturnType<typeof getAuthUser>) => {
 
 export const Navbar = () => {
   const navigate = useNavigate();
-  const [{ authenticated, authUser }, setNavbarAuthState] = useState(getNavbarAuthState);
+  const { authenticated, user: authUser, logout } = useAuth();
   const isClient = authUser?.role === "client";
   const isProvider = authUser?.role === "provider";
   const isAdmin = authUser?.role === "admin" || authUser?.role === "platform_admin";
@@ -87,22 +67,8 @@ export const Navbar = () => {
             : []),
         ];
 
-  useEffect(() => {
-    const syncAuthState = () => {
-      setNavbarAuthState(getNavbarAuthState());
-    };
-
-    window.addEventListener(AUTH_SESSION_CHANGED_EVENT, syncAuthState);
-    window.addEventListener("storage", syncAuthState);
-
-    return () => {
-      window.removeEventListener(AUTH_SESSION_CHANGED_EVENT, syncAuthState);
-      window.removeEventListener("storage", syncAuthState);
-    };
-  }, []);
-
   const handleLogout = () => {
-    clearAuthSession();
+    logout();
     navigate(routePaths.home);
   };
 

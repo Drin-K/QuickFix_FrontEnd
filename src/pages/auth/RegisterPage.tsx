@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ApiError } from "@/api/api";
+import { useAuth } from "@/contexts/useAuth";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { register } from "@/services/auth.service";
-import { saveAuthSession } from "@/utils/auth";
 
 type RegisterFormState = {
   fullName: string;
@@ -76,6 +76,7 @@ const validateForm = (values: RegisterFormState): RegisterFormErrors => {
 
 export const RegisterPage = () => {
   const navigate = useNavigate();
+  const { saveSession } = useAuth();
   const [formValues, setFormValues] = useState<RegisterFormState>(initialFormState);
   const [formErrors, setFormErrors] = useState<RegisterFormErrors>({});
   const [submitError, setSubmitError] = useState("");
@@ -154,7 +155,7 @@ export const RegisterPage = () => {
         accountType: formValues.accountType,
       });
 
-      saveAuthSession(response);
+      saveSession(response);
 
       setSuccessMessage(response.message || "Registration successful.");
       setFormValues(initialFormState);

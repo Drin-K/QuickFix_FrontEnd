@@ -1,10 +1,10 @@
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ApiError } from "@/api/api";
+import { useAuth } from "@/contexts/useAuth";
 import { AuthLayout } from "@/layouts/AuthLayout";
 import { routePaths } from "@/routes/routePaths";
 import { type AuthUserRole, login } from "@/services/auth.service";
-import { saveAuthSession } from "@/utils/auth";
 
 type LoginFormState = {
   email: string;
@@ -52,6 +52,7 @@ const getPostLoginRoute = (role?: AuthUserRole): string => {
 
 export const LoginPage = () => {
   const navigate = useNavigate();
+  const { saveSession } = useAuth();
   const [formValues, setFormValues] = useState<LoginFormState>(initialFormState);
   const [formErrors, setFormErrors] = useState<LoginFormErrors>({});
   const [submitError, setSubmitError] = useState("");
@@ -96,7 +97,7 @@ export const LoginPage = () => {
         password: formValues.password,
       });
 
-      saveAuthSession(response);
+      saveSession(response);
 
       setSuccessMessage(response.message || "Login successful.");
       setFormValues(initialFormState);
