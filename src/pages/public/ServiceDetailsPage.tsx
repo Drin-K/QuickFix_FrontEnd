@@ -5,9 +5,13 @@ import { PublicLayout } from "@/layouts/PublicLayout";
 import { routePaths } from "@/routes/routePaths";
 import { conversationService } from "@/services/conversation.service";
 import { favoriteService } from "@/services/favorite.service";
+import {
+  getPublicProviderProfile,
+  type PublicProviderProfile,
+} from "@/services/provider.service";
 import { getServiceById } from "@/services/service.service";
 import type { ServiceApiDetails } from "@/types/service.types";
-import { getAuthUser, isAuthenticated, setActiveTenantId } from "@/utils/auth";
+import { getAuthUser, isAuthenticated } from "@/utils/auth";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -17,6 +21,30 @@ const openConversationWidget = (conversation: unknown) => {
       detail: { conversation },
     }),
   );
+};
+
+const toDatetimeLocalValue = (dateValue: string) => {
+  const date = new Date(dateValue);
+  const offset = date.getTimezoneOffset();
+  const localDate = new Date(date.getTime() - offset * 60 * 1000);
+
+  return localDate.toISOString().slice(0, 16);
+};
+
+const formatAvailabilitySlot = (startTime: string, endTime: string) => {
+  const start = new Date(startTime);
+  const end = new Date(endTime);
+
+  return `${start.toLocaleDateString([], {
+    month: "short",
+    day: "numeric",
+  })}, ${start.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  })} - ${end.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  })}`;
 };
 
 export const ServiceDetailsPage = () => {
@@ -35,6 +63,9 @@ export const ServiceDetailsPage = () => {
   const [favoriteError, setFavoriteError] = useState("");
   const [isFavorite, setIsFavorite] = useState(false);
   const [isFavoriteLoading, setIsFavoriteLoading] = useState(false);
+  const [providerProfile, setProviderProfile] = useState<PublicProviderProfile | null>(
+    null,
+  );
 
   const authUser = getAuthUser();
   const canBook = isAuthenticated() && authUser?.role === "client";
@@ -56,7 +87,11 @@ export const ServiceDetailsPage = () => {
         setErrorMessage("");
         const response = await getServiceById(serviceId, null);
         setService(response);
-        setActiveTenantId(response.tenantId);
+        try {
+          setProviderProfile(await getPublicProviderProfile(response.provider.id));
+        } catch {
+          setProviderProfile(null);
+        }
       } catch (error) {
         if (error instanceof ApiError) {
           setErrorMessage(error.message);
@@ -245,9 +280,15 @@ export const ServiceDetailsPage = () => {
             <div className="service-details__stats">
               <div className="service-details__meta-card">
                 <h2>Provider</h2>
-                <strong>{service.provider.displayName}</strong>
+                <Link
+                  className="service-details__provider-link"
+                  to={`/providers/${service.provider.id}`}
+                >
+                  {service.provider.displayName}
+                </Link>
                 <p>
-                  {service.provider.description ??
+                  {providerProfile?.provider.bio ??
+                    service.provider.description ??
                     "Provider description will appear here when available."}
                 </p>
                 {canStartConversation ? (
@@ -295,8 +336,8 @@ export const ServiceDetailsPage = () => {
             <div className="service-details__panel">
               <h2>What is included</h2>
               <p>
-                This page reads real service details from the global marketplace and
-                uses the selected service context only when a client creates a booking.
+                Review the provider profile, choose an open availability slot, and
+                send the booking request with any extra notes the provider needs.
               </p>
               <ul className="service-details__highlights">
                 <li>Provider: {service.provider.displayName}</li>
@@ -328,6 +369,35 @@ export const ServiceDetailsPage = () => {
 
               {canBook ? (
                 <form className="auth-form" noValidate onSubmit={handleBookingSubmit}>
+                  {providerProfile?.availability.length ? (
+                    <div className="service-details__availability-picker">
+                      <strong>Provider availability</strong>
+                      <div>
+                        {providerProfile.availability.map((slot) => (
+                          <button
+                            key={slot.id}
+                            className={`service-details__slot-button ${
+                              bookingDate === toDatetimeLocalValue(slot.startTime)
+                                ? "service-details__slot-button--active"
+                                : ""
+                            }`}
+                            type="button"
+                            onClick={() =>
+                              setBookingDate(toDatetimeLocalValue(slot.startTime))
+                            }
+                          >
+                            {formatAvailabilitySlot(slot.startTime, slot.endTime)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="service-details__availability-picker">
+                      <strong>Provider availability</strong>
+                      <p>No open slots are published yet. You can still request a time.</p>
+                    </div>
+                  )}
+
                   <label className="auth-form__field">
                     <span>Booking date and time</span>
                     <input

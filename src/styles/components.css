@@ -2062,6 +2062,57 @@
   margin-top: 1rem;
 }
 
+.service-details__provider-link {
+  display: inline-flex;
+  margin-bottom: 0.35rem;
+  color: var(--color-primary);
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.service-details__provider-link:hover {
+  color: var(--color-accent);
+}
+
+.service-details__availability-picker {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: rgba(23, 50, 77, 0.04);
+}
+
+.service-details__availability-picker > div {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.service-details__availability-picker p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.service-details__slot-button {
+  min-height: 2.7rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(23, 50, 77, 0.14);
+  border-radius: 0.65rem;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.service-details__slot-button:hover,
+.service-details__slot-button--active {
+  border-color: rgba(13, 111, 139, 0.38);
+  background: rgba(13, 111, 139, 0.1);
+}
+
 .service-details__content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
@@ -2098,6 +2149,135 @@
 .service-details__meta-list strong {
   display: block;
   margin-bottom: 0.25rem;
+}
+
+.provider-profile-page {
+  padding-top: 3rem;
+}
+
+.provider-profile-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  gap: 1.5rem;
+  padding: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.9rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.provider-profile-hero h1 {
+  margin-top: 0;
+}
+
+.provider-profile-hero p {
+  color: var(--color-muted);
+}
+
+.provider-profile-hero__website {
+  color: var(--color-accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.provider-profile-hero__meta {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.provider-profile-hero__meta div {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: rgba(23, 50, 77, 0.04);
+}
+
+.provider-profile-hero__meta strong,
+.provider-profile-hero__meta span {
+  display: block;
+}
+
+.provider-profile-hero__meta strong {
+  color: var(--color-primary);
+  font-size: 1.35rem;
+}
+
+.provider-profile-hero__meta span {
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+.provider-profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.provider-profile-sidebar,
+.provider-profile-services,
+.provider-profile-slots,
+.provider-profile-reviews {
+  display: grid;
+  gap: 1rem;
+}
+
+.provider-profile-service {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.provider-profile-service:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.provider-profile-service h3,
+.provider-profile-service p {
+  margin: 0.25rem 0 0;
+}
+
+.provider-profile-service span {
+  color: var(--color-accent);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.provider-profile-service p,
+.provider-profile-reviews p {
+  color: var(--color-muted);
+}
+
+.provider-profile-service__actions {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  justify-items: end;
+  white-space: nowrap;
+}
+
+.provider-profile-slots span {
+  padding: 0.75rem;
+  border: 1px solid rgba(13, 111, 139, 0.16);
+  border-radius: 0.65rem;
+  background: rgba(13, 111, 139, 0.08);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.provider-profile-reviews article {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.provider-profile-reviews article:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .reviews-panel,
@@ -2409,9 +2589,17 @@
   .services-page__summary,
   .service-details__hero,
   .service-details__content,
+  .provider-profile-hero,
+  .provider-profile-grid,
+  .provider-profile-service,
   .my-services-hero,
   .my-services-grid {
     grid-template-columns: 1fr;
+  }
+
+  .provider-profile-service__actions {
+    justify-items: start;
+    white-space: normal;
   }
 
   .hero {

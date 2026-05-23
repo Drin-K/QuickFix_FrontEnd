@@ -11,7 +11,7 @@ import { getCategories, getServices } from "@/services/service.service";
 import type { ServiceApiCategory, ServiceApiListItem } from "@/types/service.types";
 import { getAuthUser, isAuthenticated } from "@/utils/auth";
 import type { PropsWithChildren } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./homepage.css";
 import "./servicesPage.css";
@@ -33,6 +33,8 @@ const ServicesPageContent = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [conversationError, setConversationError] = useState("");
   const [favoriteError, setFavoriteError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [favoriteProviderIds, setFavoriteProviderIds] = useState<number[]>([]);
   const [startingConversationServiceId, setStartingConversationServiceId] = useState<
     number | null
@@ -42,6 +44,26 @@ const ServicesPageContent = () => {
   );
   const canStartConversation = isAuthenticated() && authUser?.role === "client";
   const canManageFavorites = canStartConversation;
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  const filteredServices = useMemo(() => {
+    return services.filter((service) => {
+      const matchesSearch =
+        !normalizedSearchQuery ||
+        [
+          service.title,
+          service.description,
+          service.provider?.displayName,
+          service.category?.name,
+        ]
+          .filter((value): value is string => Boolean(value))
+          .some((value) => value.toLowerCase().includes(normalizedSearchQuery));
+
+      const matchesCategory =
+        !selectedCategoryId || String(service.category?.id ?? "") === selectedCategoryId;
+
+      return matchesSearch && matchesCategory;
+    });
+  }, [normalizedSearchQuery, selectedCategoryId, services]);
 
   useEffect(() => {
     const loadServices = async () => {
@@ -164,76 +186,61 @@ const ServicesPageContent = () => {
 
   return (
     <div className="hp marketplace-page">
-      <section className="hp-section marketplace-page__hero-shell">
+      <section className="hp-section hp-section--tint marketplace-page__section">
         <div className="hp-container">
-          <div className="marketplace-hero">
-            <div className="marketplace-hero__content">
-              <span className="hp-hero__tag">Marketplace services</span>
-              <h1 className="hp-hero__title">Browse trusted services with the same polished experience.</h1>
-              <p className="hp-hero__desc">
-                Compare live listings, view transparent starting prices, and connect with
-                providers when you are ready to move forward.
-              </p>
-              <div className="hp-hero__actions">
-                <a className="hp-btn hp-btn--primary" href="#marketplace-listings">
-                  Explore listings
-                </a>
-                <Link className="hp-btn hp-btn--outline" to={routePaths.home}>
-                  Back to home
-                </Link>
-              </div>
-            </div>
-
-            <div className="marketplace-hero__panel">
-              <span className="marketplace-hero__panel-label">Live marketplace</span>
-              <strong>Fresh backend data, presented in a cleaner storefront.</strong>
-              <p>
-                Services, providers, and categories are loaded from the marketplace
-                endpoints and styled to match the new homepage direction.
-              </p>
-            </div>
+          <div className="hp-section__head">
+            <h2>Find the right service</h2>
+            <p>Search by service or provider, then narrow results by category.</p>
           </div>
+          <div className="marketplace-filters">
+            <label className="marketplace-filter-field marketplace-filter-field--search">
+              <span>Search</span>
+              <input
+                placeholder="Search services or providers"
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+              />
+            </label>
 
-          <div className="marketplace-summary">
-            <article className="hp-card marketplace-summary__card">
-              <strong>{services.length}</strong>
-              <span>Active services</span>
-            </article>
-            <article className="hp-card marketplace-summary__card">
-              <strong>{services.filter((service) => service.provider !== null).length}</strong>
-              <span>Listings with provider details</span>
-            </article>
-            <article className="hp-card marketplace-summary__card">
-              <strong>{categories.length}</strong>
-              <span>Marketplace categories</span>
-            </article>
+            <label className="marketplace-filter-field">
+              <span>Category</span>
+              <select
+                value={selectedCategoryId}
+                onChange={(event) => setSelectedCategoryId(event.target.value)}
+              >
+                <option value="">All categories</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {(searchQuery || selectedCategoryId) && (
+              <button
+                className="hp-btn hp-btn--outline marketplace-filter-clear"
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSelectedCategoryId("");
+                }}
+              >
+                Clear filters
+              </button>
+            )}
           </div>
         </div>
       </section>
-
-      {categories.length > 0 ? (
-        <section className="hp-section hp-section--tint marketplace-page__section">
-          <div className="hp-container">
-            <div className="hp-section__head">
-              <h2>Browse by category</h2>
-              <p>Use categories as a quick way to understand the marketplace coverage.</p>
-            </div>
-            <div className="marketplace-chips" aria-label="Service categories">
-              {categories.map((category) => (
-                <span key={category.id} className="marketplace-chip">
-                  {category.name}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
 
       <section className="hp-section marketplace-page__section" id="marketplace-listings">
         <div className="hp-container">
           <div className="hp-section__head">
             <h2>Available services</h2>
-            <p>Each listing below is fetched live and kept usable without feeling generic.</p>
+            <p>
+              Showing {filteredServices.length} of {services.length} active listings.
+            </p>
           </div>
 
           {errorMessage ? (
@@ -264,9 +271,17 @@ const ServicesPageContent = () => {
             </div>
           ) : null}
 
-          {!errorMessage && services.length > 0 ? (
+          {!errorMessage && services.length > 0 && filteredServices.length === 0 ? (
+            <div className="marketplace-state">
+              <span className="hp-hero__tag">No matches</span>
+              <h2>No services match your filters.</h2>
+              <p>Try another search term or choose a different category.</p>
+            </div>
+          ) : null}
+
+          {!errorMessage && filteredServices.length > 0 ? (
             <div className="marketplace-grid">
-              {services.map((service) => {
+              {filteredServices.map((service) => {
                 const providerId = service.provider?.id ?? null;
                 const isFavorite = providerId !== null && favoriteProviderIds.includes(providerId);
 
@@ -287,9 +302,16 @@ const ServicesPageContent = () => {
 
                     <div className="marketplace-card__provider">
                       <span className="marketplace-card__provider-label">Provider</span>
-                      <strong>
-                        {service.provider?.displayName ?? "Provider information unavailable"}
-                      </strong>
+                      {service.provider ? (
+                        <Link
+                          className="marketplace-card__provider-link"
+                          to={`/providers/${service.provider.id}`}
+                        >
+                          {service.provider.displayName}
+                        </Link>
+                      ) : (
+                        <strong>Provider information unavailable</strong>
+                      )}
                     </div>
 
                     <div className="marketplace-card__actions">

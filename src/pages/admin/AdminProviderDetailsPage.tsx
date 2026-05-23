@@ -299,7 +299,6 @@ export const AdminProviderDetailsPage = () => {
     provider.type === "company"
       ? [
           ["Business name", companyDetails?.businessName ?? "Not available"],
-          ["Business number", companyDetails?.businessNumber ?? "Not available"],
           ["Website", companyDetails?.website ?? "Not available"],
           ["Registration number", companyDetails?.registrationNumber ?? "Not available"],
           ["Tax number", companyDetails?.taxNumber ?? "Not available"],
@@ -387,14 +386,6 @@ export const AdminProviderDetailsPage = () => {
                 moderation.
               </p>
               <div className="service-details__meta-list">
-                <div>
-                  <strong>Provider ID</strong>
-                  <span>#{provider.id}</span>
-                </div>
-                <div>
-                  <strong>Tenant ID</strong>
-                  <span>#{provider.tenantId ?? "Not available"}</span>
-                </div>
                 <div>
                   <strong>Type</strong>
                   <span>{formatProviderType(provider.type)}</span>

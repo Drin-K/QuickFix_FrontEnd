@@ -24,4 +24,5 @@ export const routePaths = {
   adminClients: "/admin/clients",
   dashboard: "/dashboard",
   serviceDetails: "/services/:id",
+  providerProfile: "/providers/:id",
 } as const;

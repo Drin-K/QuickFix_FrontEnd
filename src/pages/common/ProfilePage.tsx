@@ -531,10 +531,6 @@ export const ProfilePage = () => {
         value: providerProfile.companyDetails.businessName || "Not added yet",
       },
       {
-        label: "Business number",
-        value: providerProfile.companyDetails.businessNumber || "Not added yet",
-      },
-      {
         label: "Website",
         value: providerProfile.companyDetails.website || "Not added yet",
       },

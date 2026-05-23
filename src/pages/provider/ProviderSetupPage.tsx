@@ -5,6 +5,7 @@ import { routePaths } from "@/routes/routePaths";
 import {
   getProviderProfile,
   getProviderSetupDraft,
+  getProviderVerificationStatus,
   saveProviderSetupDraft,
   setupProvider,
   type ProviderProfileType,
@@ -116,6 +117,9 @@ export const ProviderSetupPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [isProviderVerified, setIsProviderVerified] = useState(
+    Boolean(existingDraft?.isVerified),
+  );
 
   const selectedOption = providerOptions.find((option) => option.type === selectedType);
   const isCompany = selectedType === "company";
@@ -136,9 +140,22 @@ export const ProviderSetupPage = () => {
         setSelectedType(profile.provider.type);
         setFormValues(getFormStateFromProfile(profile));
         setShowSavedState(Boolean(profile.individualDetails || profile.companyDetails));
+        setIsProviderVerified(Boolean(profile.provider.isVerified));
+
+        try {
+          const verificationStatus = await getProviderVerificationStatus();
+          if (!isMounted) {
+            return;
+          }
+
+          setIsProviderVerified(Boolean(verificationStatus.isVerified));
+        } catch {
+          setIsProviderVerified(Boolean(profile.provider.isVerified));
+        }
       } catch {
         if (isMounted && existingDraft?.isSetupComplete) {
           setShowSavedState(true);
+          setIsProviderVerified(Boolean(existingDraft.isVerified));
         }
       } finally {
         if (isMounted) {
@@ -231,6 +248,7 @@ export const ProviderSetupPage = () => {
         ...draft,
         isVerified: response.provider.isVerified,
       });
+      setIsProviderVerified(Boolean(response.provider.isVerified));
       setShowSavedState(true);
       setFeedbackMessage(response.message ?? "Provider setup saved successfully.");
     } catch (error) {
@@ -257,8 +275,8 @@ export const ProviderSetupPage = () => {
             >
               <span className="is-active">1. Profile type</span>
               <span className="is-active">2. Provider details</span>
-              <span className={showSavedState ? "is-active" : undefined}>
-                3. Verification pending
+              <span className={isProviderVerified ? "is-active" : undefined}>
+                3. {isProviderVerified ? "Verified" : "Verification pending"}
               </span>
             </div>
           </div>
@@ -451,8 +469,12 @@ export const ProviderSetupPage = () => {
 
             {showSavedState ? (
               <div className="provider-setup-verification">
-                <span>Setup saved</span>
-                <strong>Your provider profile is ready, but not verified yet.</strong>
+                <span>{isProviderVerified ? "Setup verified" : "Setup saved"}</span>
+                <strong>
+                  {isProviderVerified
+                    ? "Your provider profile is verified and ready to publish services."
+                    : "Your provider profile is ready, but not verified yet."}
+                </strong>
               </div>
             ) : null}
 

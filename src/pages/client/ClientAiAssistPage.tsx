@@ -3,7 +3,7 @@ import { ClientLayout } from "@/layouts/ClientLayout";
 import { routePaths } from "@/routes/routePaths";
 import { assistBookingWithAi } from "@/services/booking.service";
 import type { BookingAssistResponse } from "@/types/booking.types";
-import { clearAuthSession, setActiveTenantId } from "@/utils/auth";
+import { clearAuthSession } from "@/utils/auth";
 import { FormEvent, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -207,7 +207,6 @@ export const ClientAiAssistPage = () => {
                                         <Link
                                           className="button button--ghost"
                                           to={`${routePaths.services}/${service.id}`}
-                                          onClick={() => setActiveTenantId(service.tenantId)}
                                         >
                                           Open service
                                         </Link>

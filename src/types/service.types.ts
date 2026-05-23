@@ -19,7 +19,6 @@ export type ProviderHighlight = {
 
 export type ServiceApiListItem = {
   id: number;
-  tenantId: number;
   title: string;
   description: string | null;
   basePrice: string;
@@ -54,7 +53,6 @@ export type CategoriesApiResponse = {
 
 export type ServiceApiDetails = {
   id: number;
-  tenantId: number;
   provider: {
     id: number;
     displayName: string;
