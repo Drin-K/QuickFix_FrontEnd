@@ -173,7 +173,7 @@ export const getHello = (): Promise<string> => api.get<string>("/");
 
 export const checkBackendConnection = async (): Promise<boolean> => {
   try {
-    const response = await fetch(buildUrl("/test-connection"), {
+    const response = await fetch(buildUrl("/connectivity-checks"), {
       method: "GET",
       credentials: "include",
     });

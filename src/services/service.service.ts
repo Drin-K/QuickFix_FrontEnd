@@ -184,7 +184,7 @@ export const serviceService = {
       | ServicesApiListResponse
       | { data: ServicesApiListResponse["services"] }
       | ServicesApiListResponse["services"]
-    >("/provider/services/my", {
+    >("/providers/self/services", {
       requireAuth: true,
     });
 
@@ -196,7 +196,7 @@ export const serviceService = {
       | ServiceApiListItem
       | ServiceApiDetails
       | { data: ServiceApiListItem | ServiceApiDetails }
-    >(`/provider/services/${serviceId}`, {
+    >(`/providers/self/services/${serviceId}`, {
       requireAuth: true,
     });
 
@@ -204,7 +204,7 @@ export const serviceService = {
   },
 
   create(payload: ServiceMutationPayload): Promise<ServiceApiListItem> {
-    return api.post<ServiceApiListItem>("/provider/services", {
+    return api.post<ServiceApiListItem>("/providers/self/services", {
       body: payload,
       requireAuth: true,
     });
@@ -214,14 +214,14 @@ export const serviceService = {
     serviceId: number,
     payload: ServiceMutationPayload,
   ): Promise<ServiceApiListItem> {
-    return api.put<ServiceApiListItem>(`/provider/services/${serviceId}`, {
+    return api.patch<ServiceApiListItem>(`/providers/self/services/${serviceId}`, {
       body: payload,
       requireAuth: true,
     });
   },
 
   remove(serviceId: number): Promise<void> {
-    return api.delete<void>(`/provider/services/${serviceId}`, {
+    return api.delete<void>(`/providers/self/services/${serviceId}`, {
       requireAuth: true,
     });
   },

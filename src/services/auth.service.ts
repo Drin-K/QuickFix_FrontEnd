@@ -29,11 +29,11 @@ export type AuthResponse = {
 };
 
 export const login = (payload: LoginPayload): Promise<AuthResponse> =>
-  api.post<AuthResponse>("/auth/login", {
+  api.post<AuthResponse>("/sessions", {
     body: payload,
   });
 
 export const register = (payload: RegisterPayload): Promise<AuthResponse> =>
-  api.post<AuthResponse>("/auth/register", {
+  api.post<AuthResponse>("/users", {
     body: payload,
   });

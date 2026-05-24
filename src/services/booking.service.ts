@@ -38,7 +38,7 @@ export const createBooking = (payload: CreateBookingPayload): Promise<BookingApi
   });
 
 export const getMyBookings = async (): Promise<BookingApiItem[]> => {
-  const response = await api.get<BookingsApiResponse>("/bookings/my", {
+  const response = await api.get<BookingsApiResponse>("/bookings", {
     requireAuth: true,
     tenantId: null,
   });
@@ -47,7 +47,7 @@ export const getMyBookings = async (): Promise<BookingApiItem[]> => {
 };
 
 export const getProviderBookings = async (): Promise<BookingApiItem[]> => {
-  const response = await api.get<BookingsApiResponse>("/provider/bookings", {
+  const response = await api.get<BookingsApiResponse>("/providers/self/bookings", {
     requireAuth: true,
   });
 
@@ -58,7 +58,7 @@ export const updateBookingStatus = (
   bookingId: number,
   status: BookingStatus,
 ): Promise<BookingApiItem> =>
-  api.patch<BookingApiItem>(`/provider/bookings/${bookingId}/status`, {
+  api.patch<BookingApiItem>(`/providers/self/bookings/${bookingId}`, {
     body: { status },
     requireAuth: true,
   });
@@ -67,13 +67,13 @@ export const assistBookingWithAi = async (
   payload: BookingAssistPayload,
 ): Promise<BookingAssistResponse> => {
   try {
-    return await api.post<BookingAssistResponse>("/bookings/assist", {
+    return await api.post<BookingAssistResponse>("/bookings/assistance-analyses", {
       body: payload,
       requireAuth: true,
     });
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
-      return api.post<BookingAssistResponse>("/ai/triage", {
+      return api.post<BookingAssistResponse>("/ai/triage-results", {
         body: payload,
         requireAuth: true,
       });

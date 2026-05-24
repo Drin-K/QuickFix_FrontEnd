@@ -11,7 +11,7 @@ import type {
 
 export const conversationService = {
   getMyConversations(): Promise<ConversationsListResponse> {
-    return api.get<ConversationsListResponse>("/conversations/my", {
+    return api.get<ConversationsListResponse>("/conversations", {
       requireAuth: true,
     });
   },

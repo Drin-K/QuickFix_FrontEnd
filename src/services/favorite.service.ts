@@ -7,20 +7,20 @@ import type {
 
 export const favoriteService = {
   getMyFavorites(): Promise<FavoritesResponse> {
-    return api.get<FavoritesResponse>("/favorites/my", {
+    return api.get<FavoritesResponse>("/users/self/favorites", {
       requireAuth: true,
     });
   },
 
   addFavorite(providerId: number): Promise<CreateFavoriteResponse> {
-    return api.post<CreateFavoriteResponse>("/favorites", {
+    return api.post<CreateFavoriteResponse>("/users/self/favorites", {
       body: { providerId },
       requireAuth: true,
     });
   },
 
   removeFavorite(providerId: number): Promise<RemoveFavoriteResponse> {
-    return api.delete<RemoveFavoriteResponse>(`/favorites/${providerId}`, {
+    return api.delete<RemoveFavoriteResponse>(`/users/self/favorites/${providerId}`, {
       requireAuth: true,
     });
   },

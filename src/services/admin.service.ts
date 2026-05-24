@@ -266,7 +266,7 @@ type AdminProviderDetailsApiResponse =
       data?: unknown;
     };
 
-const ADMIN_DASHBOARD_STATS_ENDPOINT = "/admin/dashboard/stats";
+const ADMIN_DASHBOARD_STATS_ENDPOINT = "/admin/statistics";
 const ADMIN_PROVIDERS_ENDPOINT = "/admin/providers";
 const ADMIN_PROVIDER_DOCUMENTS_ENDPOINT = "/admin/provider-documents";
 const ADMIN_PROVIDER_DETAILS_ENDPOINT = "/admin/providers";
@@ -1467,8 +1467,9 @@ export const deactivateAdminService = async (
   serviceId: string | number,
 ): Promise<AdminServiceActionResponse> => {
   const response = await api.patch<AdminServiceActionApiResponse>(
-    `${ADMIN_SERVICES_ENDPOINT}/${serviceId}/deactivate`,
+    `${ADMIN_SERVICES_ENDPOINT}/${serviceId}`,
     {
+      body: { isActive: false },
       requireAuth: true,
     },
   );
@@ -1480,8 +1481,9 @@ export const reactivateAdminService = async (
   serviceId: string | number,
 ): Promise<AdminServiceActionResponse> => {
   const response = await api.patch<AdminServiceActionApiResponse>(
-    `${ADMIN_SERVICES_ENDPOINT}/${serviceId}/reactivate`,
+    `${ADMIN_SERVICES_ENDPOINT}/${serviceId}`,
     {
+      body: { isActive: true },
       requireAuth: true,
     },
   );
@@ -1506,8 +1508,9 @@ export const verifyAdminProviderDocument = async (
   documentId: string | number,
 ): Promise<AdminVerificationActionResponse> => {
   const response = await api.patch<AdminVerificationActionApiResponse>(
-    `${ADMIN_PROVIDER_DOCUMENTS_ENDPOINT}/${encodeURIComponent(String(documentId))}/verify`,
+    `${ADMIN_PROVIDER_DOCUMENTS_ENDPOINT}/${encodeURIComponent(String(documentId))}`,
     {
+      body: { isVerified: true },
       requireAuth: true,
     },
   );
@@ -1519,8 +1522,9 @@ export const unverifyAdminProviderDocument = async (
   documentId: string | number,
 ): Promise<AdminVerificationActionResponse> => {
   const response = await api.patch<AdminVerificationActionApiResponse>(
-    `${ADMIN_PROVIDER_DOCUMENTS_ENDPOINT}/${encodeURIComponent(String(documentId))}/unverify`,
+    `${ADMIN_PROVIDER_DOCUMENTS_ENDPOINT}/${encodeURIComponent(String(documentId))}`,
     {
+      body: { isVerified: false },
       requireAuth: true,
     },
   );
@@ -1535,8 +1539,9 @@ export const verifyAdminProvider = async (
   providerId: string | number,
 ): Promise<AdminVerificationActionResponse> => {
   const response = await api.patch<AdminVerificationActionApiResponse>(
-    `${ADMIN_PROVIDER_DETAILS_ENDPOINT}/${encodeURIComponent(String(providerId))}/verify`,
+    `${ADMIN_PROVIDER_DETAILS_ENDPOINT}/${encodeURIComponent(String(providerId))}`,
     {
+      body: { isVerified: true },
       requireAuth: true,
     },
   );
@@ -1548,8 +1553,9 @@ export const unverifyAdminProvider = async (
   providerId: string | number,
 ): Promise<AdminVerificationActionResponse> => {
   const response = await api.patch<AdminVerificationActionApiResponse>(
-    `${ADMIN_PROVIDER_DETAILS_ENDPOINT}/${encodeURIComponent(String(providerId))}/unverify`,
+    `${ADMIN_PROVIDER_DETAILS_ENDPOINT}/${encodeURIComponent(String(providerId))}`,
     {
+      body: { isVerified: false },
       requireAuth: true,
     },
   );

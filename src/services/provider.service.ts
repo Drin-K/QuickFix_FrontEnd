@@ -234,7 +234,7 @@ const normalizeVerificationStatusResponse = (
 export const getProviderVerificationStatus =
   async (): Promise<ProviderVerificationStatus> => {
     const response = await api.get<ProviderVerificationStatusApiResponse>(
-      "/providers/me/verification-status",
+      "/providers/self/verification",
       {
         requireAuth: true,
       },
@@ -244,14 +244,14 @@ export const getProviderVerificationStatus =
   };
 
 export const setupProvider = (payload: ProviderSetupPayload) => {
-  return api.post<ProviderSetupResponse>("/providers/setup", {
+  return api.put<ProviderSetupResponse>("/providers/self/profile", {
     body: payload,
     requireAuth: true,
   });
 };
 
 export const getProviderProfile = () => {
-  return api.get<ProviderProfileResponse>("/providers/me", {
+  return api.get<ProviderProfileResponse>("/providers/self", {
     requireAuth: true,
   });
 };
@@ -263,7 +263,7 @@ export const getPublicProviderProfile = (providerId: number) => {
 };
 
 export const updateProviderProfile = (payload: Partial<ProviderSetupPayload>) => {
-  return api.put<ProviderProfileResponse>("/providers/me", {
+  return api.patch<ProviderProfileResponse>("/providers/self", {
     body: payload,
     requireAuth: true,
   });

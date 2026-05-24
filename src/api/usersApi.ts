@@ -31,10 +31,10 @@ export type ChangePasswordResponse = {
 };
 
 export const getMe = (): Promise<MeResponse> =>
-  api.get<MeResponse>("/users/me", { requireAuth: true });
+  api.get<MeResponse>("/users/self", { requireAuth: true });
 
 export const updateMe = (payload: UpdateMePayload): Promise<MeResponse> =>
-  api.put<MeResponse>("/users/me", {
+  api.patch<MeResponse>("/users/self", {
     body: payload,
     requireAuth: true,
   });
@@ -42,7 +42,7 @@ export const updateMe = (payload: UpdateMePayload): Promise<MeResponse> =>
 export const changePassword = (
   payload: ChangePasswordPayload,
 ): Promise<ChangePasswordResponse> =>
-  api.patch<ChangePasswordResponse>("/users/me/password", {
+  api.put<ChangePasswordResponse>("/users/self/password", {
     body: payload,
     requireAuth: true,
   });
