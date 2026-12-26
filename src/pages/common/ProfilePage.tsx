@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { ApiError } from "@/api/api";
+import { useDraft } from "@/hooks/useDraft";
 import { changePassword, getMe, type MeResponse, updateMe } from "@/api/usersApi";
 import { AdminLayout } from "@/layouts/AdminLayout";
 import { ClientLayout } from "@/layouts/ClientLayout";
@@ -177,11 +178,12 @@ export const ProfilePage = () => {
 
   const [user, setUserState] = useState<MeResponse | null>(null);
   const [providerProfile, setProviderProfile] = useState<ProviderProfileResponse | null>(null);
-  const [formValues, setFormValues] = useState<ProfileFormState | null>(null);
+  const [edits, setEdits] = useDraft<Partial<ProfileFormState> | null>("profile", null);
+  const formValues = user ? { ...buildFormState(user), ...edits } : null;
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [providerDetailsError, setProviderDetailsError] = useState<string | null>(null);
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(Boolean(edits));
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<FeedbackState>(null);
   const [passwordFormValues, setPasswordFormValues] = useState<PasswordFormState>(
@@ -209,7 +211,6 @@ export const ProfilePage = () => {
       }
 
       setUserState(profile);
-      setFormValues(buildFormState(profile));
 
       if (profile.role === "provider" && profile.provider) {
         try {
@@ -248,7 +249,7 @@ export const ProfilePage = () => {
   };
 
   const handleFieldChange = (field: keyof ProfileFormState, value: string) => {
-    setFormValues((current) => (current ? { ...current, [field]: value } : current));
+    setEdits((current) => ({ ...current, [field]: value }));
     if (feedback) {
       setFeedback(null);
     }
@@ -269,7 +270,7 @@ export const ProfilePage = () => {
       return;
     }
 
-    setFormValues(buildFormState(user));
+    setEdits(null);
     setIsEditing(true);
     setFeedback(null);
   };
@@ -279,7 +280,7 @@ export const ProfilePage = () => {
       return;
     }
 
-    setFormValues(buildFormState(user));
+    setEdits(null);
     setIsEditing(false);
     setFeedback(null);
   };
@@ -336,7 +337,7 @@ export const ProfilePage = () => {
 
       setAuthUser(nextUser);
       setUserState(nextUser);
-      setFormValues(buildFormState(nextUser));
+      setEdits(null);
       setIsEditing(false);
       setFeedback({
         tone: "info",

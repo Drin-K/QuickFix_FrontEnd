@@ -1,10 +1,11 @@
+import { useDraft } from "@/hooks/useDraft";
 import { ApiError } from "@/api/api";
 import { ClientLayout } from "@/layouts/ClientLayout";
 import { routePaths } from "@/routes/routePaths";
 import { assistBookingWithAi } from "@/services/booking.service";
 import type { BookingAssistResponse } from "@/types/booking.types";
 import { clearAuthSession } from "@/utils/auth";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 type ChatMessage = {
@@ -30,10 +31,11 @@ const urgencyLabel: Record<string, string> = {
 
 export const ClientAiAssistPage = () => {
   const navigate = useNavigate();
-  const [problemDescription, setProblemDescription] = useState("");
-  const [budgetHint, setBudgetHint] = useState("");
-  const [currency, setCurrency] = useState("EUR");
-  const [maxServices, setMaxServices] = useState(3);
+  const descriptionInput = useRef<HTMLTextAreaElement>(null);
+  const [problemDescription, setProblemDescription] = useDraft("problemDescription", "");
+  const [budgetHint, setBudgetHint] = useDraft("budgetHint", "");
+  const [currency, setCurrency] = useDraft("currency", "EUR");
+  const [maxServices, setMaxServices] = useDraft("maxServices", 3);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -45,6 +47,7 @@ export const ClientAiAssistPage = () => {
 
   const addPromptIdea = (idea: string) => {
     setProblemDescription(idea);
+    descriptionInput.current?.focus();
     setErrorMessage("");
   };
 
@@ -84,7 +87,9 @@ export const ClientAiAssistPage = () => {
       };
 
       setMessages((current) => [...current, assistantMessage]);
-      setProblemDescription("");
+      setProblemDescription((current) =>
+        current.trim() === cleanedDescription ? "" : current,
+      );
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         clearAuthSession();
@@ -108,14 +113,14 @@ export const ClientAiAssistPage = () => {
         <div className="container">
           <div className="section-heading">
             <span className="eyebrow">AI Booking Assist</span>
-            <h1 className="page-placeholder__title">Describe the issue like chat.</h1>
+            <h1 className="page-placeholder__title">What needs fixing?</h1>
           </div>
 
           <div className="ai-assist-layout">
             <div className="ai-assist-chat">
               {messages.length === 0 ? (
                 <div className="ai-assist-empty">
-                  <strong>Start with one prompt.</strong>
+                  <strong>Try an example or describe your own repair.</strong>
                   <div className="ai-assist-prompt-ideas">
                     {promptIdeas.map((idea) => (
                       <button
@@ -148,7 +153,8 @@ export const ClientAiAssistPage = () => {
                             <div className="ai-assist-result__header">
                               <strong>{result.ticket.title}</strong>
                               <span>
-                                {urgencyLabel[result.ticket.urgency] ?? result.ticket.urgency}
+                                {urgencyLabel[result.ticket.urgency] ??
+                                  result.ticket.urgency}
                               </span>
                             </div>
 
@@ -190,12 +196,17 @@ export const ClientAiAssistPage = () => {
                               ) : (
                                 <div className="ai-assist-service-list">
                                   {result.recommendedServices.map((service) => (
-                                    <article key={service.id} className="ai-assist-service-card">
+                                    <article
+                                      key={service.id}
+                                      className="ai-assist-service-card"
+                                    >
                                       <div className="ai-assist-service-card__top">
                                         <strong>{service.title}</strong>
                                         <span>Score {service.matchScore}</span>
                                       </div>
-                                      <p>{service.description ?? "No extra description."}</p>
+                                      <p>
+                                        {service.description ?? "No extra description."}
+                                      </p>
                                       <div className="ai-assist-service-card__meta">
                                         <span>{service.category.name}</span>
                                         <span>{service.provider.displayName}</span>
@@ -230,11 +241,12 @@ export const ClientAiAssistPage = () => {
             </div>
 
             <aside className="ai-assist-composer-card">
-              <h2>Send a prompt</h2>
+              <h2>Describe the issue</h2>
               <form className="ai-assist-form" noValidate onSubmit={handleSubmit}>
                 <label className="auth-form__field">
-                  <span>Problem prompt</span>
+                  <span>Repair details</span>
                   <textarea
+                    ref={descriptionInput}
                     className="auth-form__input ai-assist-form__textarea"
                     placeholder="Example: Lavamani i kuzhines po pikon prej gypit dhe ka ere."
                     rows={6}
@@ -276,7 +288,9 @@ export const ClientAiAssistPage = () => {
                     type="number"
                     value={maxServices}
                     onChange={(event) =>
-                      setMaxServices(Math.max(1, Math.min(10, Number(event.target.value) || 1)))
+                      setMaxServices(
+                        Math.max(1, Math.min(10, Number(event.target.value) || 1)),
+                      )
                     }
                   />
                 </label>
@@ -285,7 +299,11 @@ export const ClientAiAssistPage = () => {
                   {isSubmitting ? "Analyzing..." : "Analyze with AI"}
                 </button>
 
-                {errorMessage ? <p className="auth-form__error">{errorMessage}</p> : null}
+                {errorMessage ? (
+                  <p role="alert" className="auth-form__error">
+                    {errorMessage}
+                  </p>
+                ) : null}
               </form>
             </aside>
           </div>

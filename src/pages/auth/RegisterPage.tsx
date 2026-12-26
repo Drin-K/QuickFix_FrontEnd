@@ -142,6 +142,8 @@ export const RegisterPage = () => {
     setSuccessMessage("");
 
     if (Object.keys(errors).length > 0) {
+      const field = event.currentTarget.elements.namedItem(Object.keys(errors)[0]);
+      if (field instanceof HTMLElement) field.focus();
       return;
     }
 
@@ -176,29 +178,14 @@ export const RegisterPage = () => {
     <AuthLayout>
       <section className="section auth-page">
         <div className="container auth-page__grid">
-          <div className="auth-page__intro">
-            <span className="eyebrow">Register</span>
-            <h1>Create your QuickFix account and start booking faster.</h1>
-            <p>
-              Join as a customer to find reliable help, or register as a provider and turn
-              your services into booked jobs.
-            </p>
-
-            <div className="auth-page__benefits">
-              <div className="auth-page__benefit-card">
-                <strong>Find trusted professionals</strong>
-                <span>Compare providers, availability, and pricing from one account.</span>
-              </div>
-              <div className="auth-page__benefit-card">
-                <strong>Grow your service business</strong>
-                <span>Register as a provider and showcase your expertise to new clients.</span>
-              </div>
-            </div>
-          </div>
-
+          <aside className="auth-page__intro">
+            <img src="/images/house-small.webp" alt="" width="720" height="720" />
+            <h2>Join QuickFix</h2>
+            <p>Book local help as a client or list your services as a provider.</p>
+          </aside>
           <div className="auth-card">
             <div className="auth-card__header">
-              <h2>Create account</h2>
+              <h1>Create account</h1>
               <p>Fill in the basics to get started with QuickFix.</p>
             </div>
 
@@ -206,15 +193,16 @@ export const RegisterPage = () => {
               <label className="auth-form__field">
                 <span>Full name</span>
                 <input
+                  aria-invalid={Boolean(formErrors.fullName)}
                   className={formErrors.fullName ? "auth-form__input auth-form__input--error" : "auth-form__input"}
-                  name="fullName"
+                  autoComplete="name" name="fullName"
                   placeholder="Enter your full name"
                   type="text"
                   value={formValues.fullName}
                   onChange={(event) => handleChange("fullName", event.target.value)}
                 />
                 {formErrors.fullName ? (
-                  <small className="auth-form__error">{formErrors.fullName}</small>
+                  <small role="alert" className="auth-form__error">{formErrors.fullName}</small>
                 ) : null}
               </label>
 
@@ -235,6 +223,7 @@ export const RegisterPage = () => {
                 <span>Email address</span>
                 <input
                   autoComplete="email"
+                  aria-invalid={Boolean(formErrors.email)}
                   className={formErrors.email ? "auth-form__input auth-form__input--error" : "auth-form__input"}
                   name="email"
                   placeholder={`mehmet${getEmailSuffix(formValues.accountType)}`}
@@ -245,13 +234,14 @@ export const RegisterPage = () => {
                 <small className="auth-form__hint">
                   Email domain follows your account type: {getEmailSuffix(formValues.accountType)}
                 </small>
-                {formErrors.email ? <small className="auth-form__error">{formErrors.email}</small> : null}
+                {formErrors.email ? <small role="alert" className="auth-form__error">{formErrors.email}</small> : null}
               </label>
 
               <label className="auth-form__field">
                 <span>Password</span>
                 <input
                   autoComplete="new-password"
+                  aria-invalid={Boolean(formErrors.password)}
                   className={formErrors.password ? "auth-form__input auth-form__input--error" : "auth-form__input"}
                   name="password"
                   placeholder="Create a password"
@@ -260,7 +250,7 @@ export const RegisterPage = () => {
                   onChange={(event) => handleChange("password", event.target.value)}
                 />
                 {formErrors.password ? (
-                  <small className="auth-form__error">{formErrors.password}</small>
+                  <small role="alert" className="auth-form__error">{formErrors.password}</small>
                 ) : null}
               </label>
 
@@ -268,6 +258,7 @@ export const RegisterPage = () => {
                 <span>Confirm password</span>
                 <input
                   autoComplete="new-password"
+                  aria-invalid={Boolean(formErrors.confirmPassword)}
                   className={formErrors.confirmPassword ? "auth-form__input auth-form__input--error" : "auth-form__input"}
                   name="confirmPassword"
                   placeholder="Repeat your password"
@@ -276,7 +267,7 @@ export const RegisterPage = () => {
                   onChange={(event) => handleChange("confirmPassword", event.target.value)}
                 />
                 {formErrors.confirmPassword ? (
-                  <small className="auth-form__error">{formErrors.confirmPassword}</small>
+                  <small role="alert" className="auth-form__error">{formErrors.confirmPassword}</small>
                 ) : null}
               </label>
 
@@ -284,8 +275,8 @@ export const RegisterPage = () => {
                 {isSubmitting ? "Creating account..." : "Register"}
               </button>
 
-              {submitError ? <p className="auth-form__error">{submitError}</p> : null}
-              {successMessage ? <p className="auth-form__success">{successMessage}</p> : null}
+              {submitError ? <p role="alert" className="auth-form__error">{submitError}</p> : null}
+              {successMessage ? <p role="status" className="auth-form__success">{successMessage}</p> : null}
             </form>
 
             <p className="auth-card__footer">

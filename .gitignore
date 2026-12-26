@@ -1,6 +1,7 @@
 node_modules
 dist
 .tools/
+.taste-skill/
 .DS_Store
 *.local
 *.tsbuildinfo

@@ -1,174 +1,187 @@
-import { routePaths } from "@/routes/routePaths";
+import { useAuth } from "@/contexts/useAuth";
+import { Link } from "react-router-dom";
 import { PublicLayout } from "@/layouts/PublicLayout";
-import { useHomepageData } from "@/hooks/useHomepageData";
+import { routePaths } from "@/routes/routePaths";
+import { homeService } from "@/services/service.service";
 import "./homepage.css";
 
-export const HomePage = () => {
-  const { categories, providers, stats } = useHomepageData();
+const trades = homeService.getServiceCategories().map(({ id, title }) => ({
+  id,
+  title,
+  to: `${routePaths.services}?q=${encodeURIComponent(title)}`,
+}));
 
+const tradeDetails: Record<string, { icon: string; examples: string }> = {
+  electrical: {
+    icon: "M14 2 4 14h7l-1 8 10-12h-7z",
+    examples: "Lighting, wiring & sockets",
+  },
+  plumbing: {
+    icon: "M12 2C10 6 4.5 11 4.5 15a7.5 7.5 0 0 0 15 0C19.5 11 14 6 12 2ZM8 15a4 4 0 0 0 4 4",
+    examples: "Taps, pipes & leaks",
+  },
+  "home-care": {
+    icon: "M2 11 12 2l10 9m-17-2v12h14V9M9 21v-7h6v7",
+    examples: "Painting, assembly & upkeep",
+  },
+};
+
+const steps = [
+  [
+    "Compare services",
+    "Check the work offered, starting price and provider profile before you choose.",
+  ],
+  [
+    "Request a time",
+    "Sign in as a client, choose a date and add details about the repair.",
+  ],
+  [
+    "Follow your booking",
+    "Check the status in My Bookings, message your provider and leave a review after the job.",
+  ],
+];
+
+export const HomePage = () => {
+  const { authenticated, user } = useAuth();
   return (
     <PublicLayout>
-      <div className="hp">
-        {/* ── Hero ── */}
-        <section className="hp-hero">
-          <div className="hp-container">
-            <div className="hp-hero__body">
-              <span className="hp-hero__tag">Marketplace for home services</span>
-              <h1 className="hp-hero__title">
-                Find skilled professionals <br />
-                for your home repairs.
+      <section className="house" aria-labelledby="house-title">
+        <div className="container">
+          <div className="house__stage">
+            <div className="house__copy">
+              <h1 id="house-title">
+                Home repairs,
+                <br />
+                <em>room by room.</em>
               </h1>
-              <p className="hp-hero__desc">
-                Browse services, compare verified providers, and book with confidence.
-                No sign-up required to explore.
+              <p>
+                Find local professionals, compare prices and request a booking. Pick a
+                spot in the house to get started.
               </p>
-              <div className="hp-hero__actions">
-                <a className="hp-btn hp-btn--primary" href="#services">
-                  Browse services
-                </a>
-                <a className="hp-btn hp-btn--outline" href={routePaths.login}>
-                  Sign in to book
-                </a>
+              <div className="house__actions">
+                <Link className="button" to={routePaths.services}>
+                  Browse services <span aria-hidden="true">→</span>
+                </Link>
+                {!authenticated ? (
+                  <Link to={routePaths.login}>Sign in to book</Link>
+                ) : (
+                  <Link
+                    to={
+                      user?.role === "client" ? routePaths.myBookings : routePaths.profile
+                    }
+                  >
+                    {user?.role === "client" ? "My bookings" : "My profile"}
+                  </Link>
+                )}
               </div>
             </div>
-
-            <div className="hp-hero__stats">
-              {stats.map((s) => (
-                <div key={s.label} className="hp-stat">
-                  <strong className="hp-stat__value">{s.value}</strong>
-                  <span className="hp-stat__label">{s.label}</span>
-                </div>
+            <nav className="house__model" aria-label="Explore services by room">
+              <img
+                src="/images/house.webp"
+                srcSet="/images/house-small.webp 720w, /images/house.webp 1200w"
+                sizes="(max-width: 760px) 95vw, (max-width: 1280px) 50vw, 620px"
+                width="1200"
+                height="1200"
+                alt="Cutaway of a home with a bedroom, kitchen and living room"
+              />
+              {trades.map(({ id, title, to }) => (
+                <Link className={`house__pin house__pin--${id}`} to={to} key={id}>
+                  <span aria-hidden="true">+</span>
+                  <strong>{title}</strong>
+                </Link>
               ))}
-            </div>
+            </nav>
           </div>
-        </section>
-
-        {/* ── Services ── */}
-        <section className="hp-section" id="services">
-          <div className="hp-container">
-            <div className="hp-section__head">
-              <h2>What needs fixing?</h2>
-              <p>Choose a category to explore available services in your area.</p>
-            </div>
-            <div className="hp-cards-3">
-              {categories.map((cat) => (
-                <a key={cat.id} className="hp-card hp-card--service" href={routePaths.services}>
-                  <span className="hp-card__icon">{cat.icon}</span>
-                  <h3 className="hp-card__title">{cat.title}</h3>
-                  <p className="hp-card__desc">{cat.description}</p>
-                  <span className="hp-card__link">View services</span>
-                </a>
-              ))}
-            </div>
+          <nav id="services" className="house__index" aria-label="Browse by trade">
+            {trades.map(({ id, title, to }) => (
+              <Link key={id} to={to}>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  width="30"
+                  height="30"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  fill="none"
+                >
+                  <path d={tradeDetails[id]?.icon} />
+                </svg>
+                <span>
+                  {title}
+                  <small>{tradeDetails[id]?.examples}</small>
+                </span>
+                <span aria-hidden="true">↗</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </section>
+      <section className="container process" id="how-it-works">
+        <div>
+          <h2>How it works</h2>
+          <ol>
+            {steps.map(([title, body]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+          <Link className="button" to={routePaths.services}>
+            Find a service <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+        <img
+          src="/images/electrical.jpg"
+          loading="lazy"
+          alt="An electrician working on a wall socket"
+        />
+      </section>
+      <section className="answers">
+        <div className="container">
+          <div className="answers__intro">
+            <h2>Before you book</h2>
+            {!authenticated && (
+              <Link className="button" to={routePaths.register}>
+                Create an account <span aria-hidden="true">→</span>
+              </Link>
+            )}
           </div>
-        </section>
-
-        {/* ── How it works ── */}
-        <section className="hp-section hp-section--tint">
-          <div className="hp-container">
-            <div className="hp-section__head">
-              <h2>How it works</h2>
-              <p>Three simple steps to get your repair done.</p>
-            </div>
-            <div className="hp-cards-3 hp-steps">
-              <div className="hp-step">
-                <span className="hp-step__num">01</span>
-                <h3>Browse & compare</h3>
-                <p>Explore service categories and compare providers by rating, location, and price.</p>
-              </div>
-              <div className="hp-step">
-                <span className="hp-step__num">02</span>
-                <h3>Send a request</h3>
-                <p>Sign in and send a booking request with your preferred time and details.</p>
-              </div>
-              <div className="hp-step">
-                <span className="hp-step__num">03</span>
-                <h3>Get it fixed</h3>
-                <p>The provider confirms and shows up. No hidden fees, no surprises.</p>
-              </div>
-            </div>
+          <div>
+            <details>
+              <summary>Do I need an account to browse?</summary>
+              <p>
+                You can compare services and view provider profiles without an account.
+                Sign in as a client to book, message providers or save favorites.
+              </p>
+            </details>
+            <details>
+              <summary>What if I’m unsure which service I need?</summary>
+              <p>
+                Sign in as a client and open AI Assist. Describe what’s wrong and add a
+                budget if you have one. Review the suggestions before requesting a
+                booking.
+              </p>
+            </details>
+            <details>
+              <summary>How do I know my booking is confirmed?</summary>
+              <p>
+                Open My Bookings and check the status. A pending request still needs the
+                provider’s confirmation.
+              </p>
+            </details>
+            <details>
+              <summary>Can I offer services on QuickFix?</summary>
+              <p>
+                Register as a provider, complete your profile and use My Services to
+                manage your listings.
+              </p>
+            </details>
           </div>
-        </section>
-
-        {/* ── Providers ── */}
-        <section className="hp-section">
-          <div className="hp-container">
-            <div className="hp-section__head">
-              <h2>Featured providers</h2>
-              <p>Top-rated professionals ready to help.</p>
-            </div>
-            <div className="hp-cards-3">
-              {providers.map((p) => (
-                <div key={p.name} className="hp-card hp-card--provider">
-                  <div className="hp-card__avatar">{p.name.charAt(0)}</div>
-                  <h3 className="hp-card__title">{p.name}</h3>
-                  <span className="hp-card__meta">{p.specialty}</span>
-                  <div className="hp-card__footer">
-                    <span className="hp-card__rating">
-                      <span className="hp-star">★</span> {p.rating}
-                    </span>
-                    <span className="hp-card__city">{p.city}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Testimonials ── */}
-        <section className="hp-section hp-section--tint">
-          <div className="hp-container">
-            <div className="hp-section__head">
-              <h2>What our users say</h2>
-              <p>Real stories from people who used QuickFix.</p>
-            </div>
-            <div className="hp-cards-3">
-              <figure className="hp-card hp-card--testimonial">
-                <blockquote>
-                  <p>"Booked an electrician through QuickFix. The whole process took less than five minutes, and the work was excellent."</p>
-                </blockquote>
-                <figcaption>
-                  <strong>Donika G.</strong>
-                  <span>Prishtine</span>
-                </figcaption>
-              </figure>
-              <figure className="hp-card hp-card--testimonial">
-                <blockquote>
-                  <p>"I love being able to browse services before creating an account. Found a great plumber and fixed my leak the same day."</p>
-                </blockquote>
-                <figcaption>
-                  <strong>Arsim B.</strong>
-                  <span>Prizren</span>
-                </figcaption>
-              </figure>
-              <figure className="hp-card hp-card--testimonial">
-                <blockquote>
-                  <p>"As someone who travels often, QuickFix helps me coordinate home repairs remotely. Reliable and transparent every time."</p>
-                </blockquote>
-                <figcaption>
-                  <strong>Valon H.</strong>
-                  <span>Ferizaj</span>
-                </figcaption>
-              </figure>
-            </div>
-          </div>
-        </section>
-
-        {/* ── CTA ── */}
-        <section className="hp-section">
-          <div className="hp-container">
-            <div className="hp-cta">
-              <div className="hp-cta__body">
-                <h2>Ready to get started?</h2>
-                <p>Join hundreds of homeowners who trust QuickFix for their home service needs.</p>
-              </div>
-              <a className="hp-btn hp-btn--primary hp-btn--lg" href={routePaths.register}>
-                Create free account
-              </a>
-            </div>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </PublicLayout>
   );
 };

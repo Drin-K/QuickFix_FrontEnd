@@ -11,10 +11,13 @@ import { getCategories, getServices } from "@/services/service.service";
 import type { ServiceApiCategory, ServiceApiListItem } from "@/types/service.types";
 import { getAuthUser, isAuthenticated } from "@/utils/auth";
 import type { PropsWithChildren } from "react";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import "./homepage.css";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+
 import "./servicesPage.css";
+
+// The public Home Care trade spans several marketplace categories.
+const homeCareCategories = new Set(["handyman", "painting", "cleaning", "gardening"]);
 
 const openConversationWidget = (conversation: unknown) => {
   window.dispatchEvent(
@@ -33,15 +36,43 @@ const ServicesPageContent = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [conversationError, setConversationError] = useState("");
   const [favoriteError, setFavoriteError] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategoryId, setSelectedCategoryId] = useState("");
+  const [params, setParams] = useSearchParams();
+  const searchQuery = params.get("q") ?? "";
+  const selectedCategoryId = params.get("category") ?? "";
+  const [attempt, setAttempt] = useState(0);
+  const search = useRef<HTMLInputElement>(null);
+  const updateFilters = (query: string, category: string) => {
+    const next = new URLSearchParams(params);
+    if (query) next.set("q", query);
+    else next.delete("q");
+    if (category) next.set("category", category);
+    else next.delete("category");
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
+
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.altKey ||
+        (event.target instanceof HTMLElement &&
+          event.target.closest("input,textarea,select,[contenteditable]"))
+      )
+        return;
+      event.preventDefault();
+      search.current?.focus();
+    };
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
   const [favoriteProviderIds, setFavoriteProviderIds] = useState<number[]>([]);
   const [startingConversationServiceId, setStartingConversationServiceId] = useState<
     number | null
   >(null);
-  const [pendingFavoriteProviderId, setPendingFavoriteProviderId] = useState<number | null>(
-    null,
-  );
+  const [pendingFavoriteProviderId, setPendingFavoriteProviderId] = useState<
+    number | null
+  >(null);
   const canStartConversation = isAuthenticated() && authUser?.role === "client";
   const canManageFavorites = canStartConversation;
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
@@ -49,6 +80,8 @@ const ServicesPageContent = () => {
     return services.filter((service) => {
       const matchesSearch =
         !normalizedSearchQuery ||
+        (normalizedSearchQuery === "home care" &&
+          homeCareCategories.has(service.category?.name?.trim().toLowerCase() ?? "")) ||
         [
           service.title,
           service.description,
@@ -66,6 +99,7 @@ const ServicesPageContent = () => {
   }, [normalizedSearchQuery, selectedCategoryId, services]);
 
   useEffect(() => {
+    let active = true;
     const loadServices = async () => {
       try {
         setIsLoading(true);
@@ -76,9 +110,11 @@ const ServicesPageContent = () => {
           getCategories({ tenantId: null }).catch(() => ({ categories: [] })),
         ]);
 
+        if (!active) return;
         setServices(servicesResponse.services);
         setCategories(categoriesResponse.categories);
       } catch (error) {
+        if (!active) return;
         setServices([]);
         setCategories([]);
 
@@ -88,12 +124,15 @@ const ServicesPageContent = () => {
           setErrorMessage("We could not load services right now.");
         }
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
     void loadServices();
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [attempt]);
 
   useEffect(() => {
     if (!canManageFavorites) {
@@ -166,50 +205,45 @@ const ServicesPageContent = () => {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="hp marketplace-page">
-        <section className="hp-section marketplace-page__hero-shell">
-          <div className="hp-container">
-            <div className="marketplace-hero marketplace-hero--state">
-              <span className="hp-hero__tag">Loading marketplace</span>
-              <h1 className="hp-hero__title">Preparing live services for you.</h1>
-              <p className="hp-hero__desc">
-                We are loading the latest providers, categories, and active listings.
-              </p>
-            </div>
-          </div>
-        </section>
-      </div>
-    );
-  }
-
   return (
     <div className="hp marketplace-page">
       <section className="hp-section hp-section--tint marketplace-page__section">
         <div className="hp-container">
           <div className="hp-section__head">
-            <h2>Find the right service</h2>
+            <h1>Find the right service.</h1>
             <p>Search by service or provider, then narrow results by category.</p>
           </div>
           <div className="marketplace-filters">
             <label className="marketplace-filter-field marketplace-filter-field--search">
-              <span>Search</span>
+              <span>
+                Search <kbd aria-hidden="true">Ctrl + /</kbd>
+              </span>
               <input
                 placeholder="Search services or providers"
+                ref={search}
                 type="search"
+                aria-keyshortcuts="Control+/ Meta+/"
                 value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
+                onChange={(event) =>
+                  updateFilters(event.target.value, selectedCategoryId)
+                }
               />
             </label>
 
             <label className="marketplace-filter-field">
               <span>Category</span>
               <select
+                aria-label="Category"
                 value={selectedCategoryId}
-                onChange={(event) => setSelectedCategoryId(event.target.value)}
+                onChange={(event) => updateFilters(searchQuery, event.target.value)}
               >
                 <option value="">All categories</option>
+                {selectedCategoryId &&
+                  !categories.some((item) => String(item.id) === selectedCategoryId) && (
+                    <option value={selectedCategoryId}>
+                      {isLoading ? "Loading category…" : "Unavailable category"}
+                    </option>
+                  )}
                 {categories.map((category) => (
                   <option key={category.id} value={category.id}>
                     {category.name}
@@ -220,11 +254,11 @@ const ServicesPageContent = () => {
 
             {(searchQuery || selectedCategoryId) && (
               <button
-                className="hp-btn hp-btn--outline marketplace-filter-clear"
+                className="button button--ghost marketplace-filter-clear"
                 type="button"
                 onClick={() => {
-                  setSearchQuery("");
-                  setSelectedCategoryId("");
+                  updateFilters("", "");
+                  search.current?.focus();
                 }}
               >
                 Clear filters
@@ -238,16 +272,30 @@ const ServicesPageContent = () => {
         <div className="hp-container">
           <div className="hp-section__head">
             <h2>Available services</h2>
-            <p>
-              Showing {filteredServices.length} of {services.length} active listings.
+            {normalizedSearchQuery === "home care" && (
+              <p>Home Care includes handyman work, painting, cleaning and gardening.</p>
+            )}
+            <p role="status" aria-live="polite">
+              {isLoading
+                ? "Loading services…"
+                : errorMessage
+                  ? "Listings unavailable"
+                  : `Showing ${filteredServices.length} of ${services.length} active listings.`}
             </p>
           </div>
 
+          {isLoading && <div className="marketplace-loading" aria-hidden="true" />}
           {errorMessage ? (
             <div className="marketplace-state" role="alert">
-              <span className="hp-hero__tag">Unable to load services</span>
               <h2>We could not show the marketplace right now.</h2>
               <p>{errorMessage}</p>
+              <button
+                type="button"
+                className="button"
+                onClick={() => setAttempt((n) => n + 1)}
+              >
+                Try again
+              </button>
             </div>
           ) : null}
 
@@ -263,27 +311,29 @@ const ServicesPageContent = () => {
             </div>
           ) : null}
 
-          {!errorMessage && services.length === 0 ? (
+          {!isLoading && !errorMessage && services.length === 0 ? (
             <div className="marketplace-state">
-              <span className="hp-hero__tag">No services yet</span>
               <h2>The marketplace does not have active listings right now.</h2>
               <p>Check back later after providers publish new services.</p>
             </div>
           ) : null}
 
-          {!errorMessage && services.length > 0 && filteredServices.length === 0 ? (
+          {!isLoading &&
+          !errorMessage &&
+          services.length > 0 &&
+          filteredServices.length === 0 ? (
             <div className="marketplace-state">
-              <span className="hp-hero__tag">No matches</span>
               <h2>No services match your filters.</h2>
               <p>Try another search term or choose a different category.</p>
             </div>
           ) : null}
 
-          {!errorMessage && filteredServices.length > 0 ? (
+          {!isLoading && !errorMessage && filteredServices.length > 0 ? (
             <div className="marketplace-grid">
               {filteredServices.map((service) => {
                 const providerId = service.provider?.id ?? null;
-                const isFavorite = providerId !== null && favoriteProviderIds.includes(providerId);
+                const isFavorite =
+                  providerId !== null && favoriteProviderIds.includes(providerId);
 
                 return (
                   <article key={service.id} className="marketplace-card">
@@ -291,7 +341,9 @@ const ServicesPageContent = () => {
                       <span className="marketplace-card__category">
                         {service.category?.name ?? "Uncategorized"}
                       </span>
-                      <strong className="marketplace-card__price">EUR {service.basePrice}</strong>
+                      <strong className="marketplace-card__price">
+                        EUR {service.basePrice}
+                      </strong>
                     </div>
 
                     <h3>{service.title}</h3>
@@ -316,7 +368,7 @@ const ServicesPageContent = () => {
 
                     <div className="marketplace-card__actions">
                       <Link
-                        className="hp-btn hp-btn--primary marketplace-card__action"
+                        className="button marketplace-card__action"
                         to={`${routePaths.services}/${service.id}`}
                       >
                         View details
@@ -324,9 +376,10 @@ const ServicesPageContent = () => {
 
                       {canManageFavorites && providerId !== null ? (
                         <button
-                          className={`hp-btn hp-btn--outline marketplace-card__action ${
+                          className={`button button--ghost marketplace-card__action ${
                             isFavorite ? "marketplace-card__action--active" : ""
                           }`}
+                          aria-pressed={isFavorite}
                           disabled={pendingFavoriteProviderId === providerId}
                           type="button"
                           onClick={() => void handleToggleFavorite(providerId)}
@@ -341,7 +394,7 @@ const ServicesPageContent = () => {
 
                       {canStartConversation && service.provider ? (
                         <button
-                          className="hp-btn hp-btn--outline marketplace-card__action"
+                          className="button button--ghost marketplace-card__action"
                           disabled={startingConversationServiceId === service.id}
                           type="button"
                           onClick={() => void handleStartConversation(service.id)}

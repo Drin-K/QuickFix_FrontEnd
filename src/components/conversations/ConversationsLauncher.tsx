@@ -144,6 +144,23 @@ export const ConversationsLauncher = () => {
   const [unreadConversationIds, setUnreadConversationIds] = useState<Set<number>>(
     () => new Set(),
   );
+  const trigger = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    closeButton.current?.focus();
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        setIsExpanded(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => document.removeEventListener("keydown", dismiss);
+  }, [isOpen]);
+
   const threadRef = useRef<HTMLDivElement | null>(null);
   const hasLoadedUnreadStateRef = useRef(false);
   const unreadConversationIdsRef = useRef<Set<number>>(new Set());
@@ -500,8 +517,7 @@ export const ConversationsLauncher = () => {
         <div className="conversation-launcher__panel">
           <div className="conversation-launcher__header">
             <div className="conversation-launcher__title">
-              <span className="conversation-launcher__brand">
-              </span>
+              <span className="conversation-launcher__brand" aria-hidden="true">Q</span>
 
               <div>
                 <strong>
@@ -528,10 +544,12 @@ export const ConversationsLauncher = () => {
                 {isExpanded ? "_" : "+"}
               </button>
               <button
+                ref={closeButton}
                 aria-label="Close conversations"
                 className="conversation-launcher__icon-button"
                 type="button"
                 onClick={() => {
+                  trigger.current?.focus();
                   setIsOpen(false);
                   setIsExpanded(false);
                 }}
@@ -643,7 +661,7 @@ export const ConversationsLauncher = () => {
               ) : (
                 <div className="conversation-launcher__empty-chat">
                   <strong>Select a conversation</strong>
-                  <span>Choose a contact from the left to continue.</span>
+                  <span>Choose a conversation to see its messages.</span>
                 </div>
               )}
             </div>
@@ -652,7 +670,9 @@ export const ConversationsLauncher = () => {
       ) : null}
 
       <button
-        aria-label="Open conversations"
+        ref={trigger}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? "Hide conversations" : "Open conversations"}
         className="conversation-launcher__button"
         type="button"
         onClick={() => setIsOpen((currentValue) => !currentValue)}

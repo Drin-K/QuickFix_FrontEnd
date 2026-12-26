@@ -7,7 +7,9 @@ export const ClientHomeLayout = ({ children }: PropsWithChildren) => {
   return (
     <div className="page-shell page-shell--client-home" id="top">
       <Navbar />
-      <main>{children}</main>
+      <main id="main-content" tabIndex={-1}>
+        {children}
+      </main>
       <Footer />
     </div>
   );

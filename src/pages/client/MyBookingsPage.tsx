@@ -122,12 +122,11 @@ export const MyBookingsPage = () => {
       <section className="section">
         <div className="container">
           <div className="section-heading">
-            <span className="eyebrow">My bookings</span>
             <h1 className="page-placeholder__title">Your bookings</h1>
           </div>
 
           {isLoading ? (
-            <div className="client-bookings-state" role="status">
+            <div className="client-bookings-state bookings-loading" role="status">
               <strong>Loading your bookings</strong>
             </div>
           ) : null}

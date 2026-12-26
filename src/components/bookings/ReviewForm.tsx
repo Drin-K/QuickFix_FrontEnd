@@ -1,3 +1,4 @@
+import { useDraft } from "@/hooks/useDraft";
 import { ApiError } from "@/api/api";
 import { routePaths } from "@/routes/routePaths";
 import { createReview } from "@/services/review.service";
@@ -15,8 +16,8 @@ const DEFAULT_RATING = "5";
 
 export const ReviewForm = ({ bookingId, onCreated }: ReviewFormProps) => {
   const navigate = useNavigate();
-  const [rating, setRating] = useState(DEFAULT_RATING);
-  const [comment, setComment] = useState("");
+  const [rating, setRating] = useDraft(`rating-${bookingId}`, DEFAULT_RATING);
+  const [comment, setComment] = useDraft(`comment-${bookingId}`, "");
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 

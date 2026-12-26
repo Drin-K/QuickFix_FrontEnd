@@ -1,3 +1,4 @@
+import { useDraft } from "@/hooks/useDraft";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError } from "@/api/api";
 import { ProviderLayout } from "@/layouts/ProviderLayout";
@@ -15,8 +16,8 @@ export const AvailabilityPage = () => {
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [startTime, setStartTime] = useState("");
-  const [endTime, setEndTime] = useState("");
+  const [startTime, setStartTime] = useDraft("start", "");
+  const [endTime, setEndTime] = useDraft("end", "");
   const [submitting, setSubmitting] = useState(false);
 
   const canSubmit = useMemo(() => {
@@ -185,4 +186,3 @@ export const AvailabilityPage = () => {
     </ProviderLayout>
   );
 };
-

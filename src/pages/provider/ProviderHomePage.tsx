@@ -1,3 +1,4 @@
+import { BookingOverview } from "@/components/common/BookingOverview";
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { ProviderHomeLayout } from "@/layouts/ProviderHomeLayout";
@@ -9,30 +10,6 @@ import {
 } from "@/services/provider.service";
 import { getAuthUser } from "@/utils/auth";
 
-const providerStats = [
-  { label: "New requests", value: "6" },
-  { label: "Available slots", value: "14" },
-  { label: "Profile strength", value: "82%" },
-];
-
-const providerActions = [
-  {
-    title: "Manage bookings",
-    label: "Open bookings",
-    to: routePaths.providerBookings,
-  },
-  {
-    title: "Set availability",
-    label: "Edit availability",
-    to: routePaths.providerAvailability,
-  },
-  {
-    title: "Update profile",
-    label: "Open profile",
-    to: routePaths.profile,
-  },
-];
-
 export const ProviderHomePage = () => {
   const user = getAuthUser();
   const displayName = user?.fullName || "Provider";
@@ -40,10 +17,12 @@ export const ProviderHomePage = () => {
     null,
   );
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [profileError, setProfileError] = useState(false);
   const setupDraft = getProviderSetupDraft();
-  const setupComplete = profileLoaded
-    ? Boolean(providerProfile?.individualDetails || providerProfile?.companyDetails)
-    : Boolean(setupDraft?.isSetupComplete);
+  const setupComplete =
+    profileLoaded && !profileError
+      ? Boolean(providerProfile?.individualDetails || providerProfile?.companyDetails)
+      : Boolean(setupDraft?.isSetupComplete);
 
   useEffect(() => {
     let isMounted = true;
@@ -57,7 +36,7 @@ export const ProviderHomePage = () => {
         }
       } catch {
         if (isMounted) {
-          setProviderProfile(null);
+          setProfileError(true);
         }
       } finally {
         if (isMounted) {
@@ -75,77 +54,39 @@ export const ProviderHomePage = () => {
 
   return (
     <ProviderHomeLayout>
-      <section className="section role-home role-home--provider">
-        <div className="container">
-          <div className="workspace-hero workspace-hero--provider">
-            <div>
-              <span className="eyebrow">Provider workspace</span>
-              <h1>Good to see you, {displayName}.</h1>
-
-              <div className="workspace-hero__actions">
-                <NavLink className="button" to={routePaths.providerBookings}>
-                  Review bookings
-                </NavLink>
-                <NavLink
-                  className="button button--ghost"
-                  to={routePaths.providerAvailability}
-                >
-                  Set availability
-                </NavLink>
-              </div>
-            </div>
-
-            <aside className="workspace-summary-card">
-              <span>Today focus</span>
-              <strong>Confirm pending jobs and keep your schedule current.</strong>
-            </aside>
-          </div>
-
-          <div className="workspace-stats">
-            {providerStats.map((stat) => (
-              <article className="workspace-stat-card" key={stat.label}>
-                <strong>{stat.value}</strong>
-                <span>{stat.label}</span>
-              </article>
-            ))}
-          </div>
-
-          <div className="workspace-grid">
-            <article
-              className={
-                setupComplete
-                  ? "workspace-action-card workspace-action-card--setup-complete"
-                  : "workspace-action-card workspace-action-card--setup-needed"
-              }
-            >
-              <div>
-                <span className="workspace-status-label">
-                  {setupComplete ? "Setup complete" : "Setup required"}
-                </span>
-                <h2>
-                  {setupComplete
-                    ? "Your provider profile is ready."
-                    : "You are not set up yet."}
-                </h2>
-              </div>
-              <NavLink className="workspace-card-link" to={routePaths.providerSetup}>
-                {setupComplete ? "Review setup" : "Start setup"}
-              </NavLink>
-            </article>
-
-            {providerActions.map((action) => (
-              <article className="workspace-action-card" key={action.title}>
-                <div>
-                  <h2>{action.title}</h2>
-                </div>
-                <NavLink className="workspace-card-link" to={action.to}>
-                  {action.label}
-                </NavLink>
-              </article>
-            ))}
-          </div>
+      <div className="container desk">
+        <header className="desk__header">
+          <h1>
+            Welcome back, <em>{displayName}.</em>
+          </h1>
+          <NavLink className="button" to={routePaths.providerBookings}>
+            Review bookings <span aria-hidden="true">→</span>
+          </NavLink>
+        </header>
+        <div className="desk__columns">
+          <BookingOverview role="provider" />
+          <aside className="desk__tools">
+            <h2>Provider setup</h2>
+            <p role="status">
+              {!profileLoaded
+                ? "Checking your profile…"
+                : profileError
+                  ? "Couldn’t check your setup. Open it to review your details."
+                  : setupComplete
+                    ? "Your profile is set up."
+                    : "Complete your profile to offer services."}
+            </p>
+            <NavLink className="button" to={routePaths.providerSetup}>
+              {profileError || !profileLoaded || setupComplete
+                ? "Review setup"
+                : "Start setup"}
+            </NavLink>
+            <NavLink to={routePaths.providerAvailability}>Set availability</NavLink>
+            <NavLink to={routePaths.providerServices}>My services</NavLink>
+            <NavLink to={routePaths.profile}>My profile</NavLink>
+          </aside>
         </div>
-      </section>
+      </div>
     </ProviderHomeLayout>
   );
 };
