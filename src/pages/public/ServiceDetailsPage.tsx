@@ -1,4 +1,5 @@
 import { ApiError } from "@/api/api";
+import { useDraft } from "@/hooks/useDraft";
 import { createBooking } from "@/services/booking.service";
 import { ReviewsList } from "@/components/reviews/ReviewsList";
 import { PublicLayout } from "@/layouts/PublicLayout";
@@ -53,8 +54,8 @@ export const ServiceDetailsPage = () => {
   const [service, setService] = useState<ServiceApiDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-  const [bookingDate, setBookingDate] = useState("");
-  const [notes, setNotes] = useState("");
+  const [bookingDate, setBookingDate] = useDraft("booking-date", "");
+  const [notes, setNotes] = useDraft("booking-notes", "");
   const [bookingError, setBookingError] = useState("");
   const [bookingSuccess, setBookingSuccess] = useState("");
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);

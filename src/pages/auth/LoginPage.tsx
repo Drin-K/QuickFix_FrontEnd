@@ -86,6 +86,8 @@ export const LoginPage = () => {
     setSuccessMessage("");
 
     if (Object.keys(errors).length > 0) {
+      const field = event.currentTarget.elements.namedItem(Object.keys(errors)[0]);
+      if (field instanceof HTMLElement) field.focus();
       return;
     }
 
@@ -118,29 +120,14 @@ export const LoginPage = () => {
     <AuthLayout>
       <section className="section auth-page">
         <div className="container auth-page__grid">
-          <div className="auth-page__intro">
-            <span className="eyebrow">Welcome back</span>
-            <h1>Continue your QuickFix bookings.</h1>
-            <p>
-              Sign in to manage requests, track appointments, and keep provider updates in
-              one place.
-            </p>
-
-            <div className="auth-page__benefits">
-              <div className="auth-page__benefit-card">
-                <strong>Bookings</strong>
-                <span>Review active and past service requests.</span>
-              </div>
-              <div className="auth-page__benefit-card">
-                <strong>Providers</strong>
-                <span>Continue with the professionals you selected.</span>
-              </div>
-            </div>
-          </div>
-
+          <aside className="auth-page__intro">
+            <img src="/images/house-small.webp" alt="" width="720" height="720" />
+            <h2>Welcome back.</h2>
+            <p>Sign in to manage your bookings and pick up conversations with providers and clients.</p>
+          </aside>
           <div className="auth-card">
             <div className="auth-card__header">
-              <h2>Sign in</h2>
+              <h1>Sign in</h1>
               <p>Enter your account details below.</p>
             </div>
 
@@ -149,6 +136,7 @@ export const LoginPage = () => {
                 <span>Email address</span>
                 <input
                   autoComplete="email"
+                  aria-invalid={Boolean(formErrors.email)}
                   className={formErrors.email ? "auth-form__input auth-form__input--error" : "auth-form__input"}
                   name="email"
                   placeholder="name@example.com"
@@ -156,13 +144,14 @@ export const LoginPage = () => {
                   value={formValues.email}
                   onChange={(event) => handleChange("email", event.target.value)}
                 />
-                {formErrors.email ? <small className="auth-form__error">{formErrors.email}</small> : null}
+                {formErrors.email ? <small role="alert" className="auth-form__error">{formErrors.email}</small> : null}
               </label>
 
               <label className="auth-form__field">
                 <span>Password</span>
                 <input
                   autoComplete="current-password"
+                  aria-invalid={Boolean(formErrors.password)}
                   className={formErrors.password ? "auth-form__input auth-form__input--error" : "auth-form__input"}
                   name="password"
                   placeholder="Enter your password"
@@ -171,7 +160,7 @@ export const LoginPage = () => {
                   onChange={(event) => handleChange("password", event.target.value)}
                 />
                 {formErrors.password ? (
-                  <small className="auth-form__error">{formErrors.password}</small>
+                  <small role="alert" className="auth-form__error">{formErrors.password}</small>
                 ) : null}
               </label>
 
@@ -186,8 +175,8 @@ export const LoginPage = () => {
                 {isSubmitting ? "Signing in..." : "Sign in"}
               </button>
 
-              {submitError ? <p className="auth-form__error">{submitError}</p> : null}
-              {successMessage ? <p className="auth-form__success">{successMessage}</p> : null}
+              {submitError ? <p role="alert" className="auth-form__error">{submitError}</p> : null}
+              {successMessage ? <p role="status" className="auth-form__success">{successMessage}</p> : null}
             </form>
 
             <p className="auth-card__footer">

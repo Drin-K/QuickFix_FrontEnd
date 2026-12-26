@@ -104,12 +104,12 @@ export const EditServicePage = () => {
   const handleSubmit = async (payload: ServiceMutationPayload) => {
     if (!hasValidServiceId) {
       setErrorMessage("Invalid service id.");
-      return;
+      return false;
     }
 
     if (requiresVerification && payload.isActive) {
       setErrorMessage(verificationMessage);
-      return;
+      return false;
     }
 
     setIsSubmitting(true);
@@ -120,14 +120,16 @@ export const EditServicePage = () => {
       await serviceService.update(serviceId, payload);
       setSuccessMessage("Service updated successfully.");
       navigate(routePaths.providerServices);
+      return true;
     } catch (error) {
       if (handleAuthError(error)) {
-        return;
+        return false;
       }
 
       setErrorMessage(
         error instanceof Error ? error.message : "Failed to update service.",
       );
+      return false;
     } finally {
       setIsSubmitting(false);
     }

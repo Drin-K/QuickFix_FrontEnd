@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useDraft } from "@/hooks/useDraft";
+import { useMemo } from "react";
 import type { ServiceApiCategory, ServiceMutationPayload } from "@/types/service.types";
 
 export type ProviderServiceFormState = {
@@ -38,7 +39,7 @@ type ProviderServiceFormProps = {
   errorMessage?: string;
   successMessage?: string;
   onCancel?: () => void;
-  onSubmit: (payload: ServiceMutationPayload) => Promise<void>;
+  onSubmit: (payload: ServiceMutationPayload) => Promise<boolean>;
 };
 
 export const ProviderServiceForm = ({
@@ -54,7 +55,7 @@ export const ProviderServiceForm = ({
   onCancel,
   onSubmit,
 }: ProviderServiceFormProps) => {
-  const [form, setForm] = useState<ProviderServiceFormState>(initialValue);
+  const [form, setForm, clearDraft] = useDraft("service", initialValue);
 
   const canSubmit = useMemo(
     () =>
@@ -75,7 +76,7 @@ export const ProviderServiceForm = ({
       return;
     }
 
-    await onSubmit(toServiceMutationPayload(form));
+    if (await onSubmit(toServiceMutationPayload(form))) clearDraft();
   };
 
   return (
@@ -165,7 +166,14 @@ export const ProviderServiceForm = ({
           {isSubmitting ? submittingLabel : submitLabel}
         </button>
         {onCancel ? (
-          <button className="button button--ghost" type="button" onClick={onCancel}>
+          <button
+            className="button button--ghost"
+            type="button"
+            onClick={() => {
+              clearDraft();
+              onCancel();
+            }}
+          >
             Cancel
           </button>
         ) : null}

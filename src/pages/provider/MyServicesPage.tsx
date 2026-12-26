@@ -88,8 +88,7 @@ export const MyServicesPage = () => {
         <div className="container">
           <div className="my-services-hero">
             <div>
-              <span className="eyebrow">My services</span>
-              <h1>Manage the services you publish in the marketplace.</h1>
+              <h1>My services</h1>
               <div className="my-services-hero__actions">
                 <Link className="button" to={routePaths.providerServiceCreate}>
                   Create service

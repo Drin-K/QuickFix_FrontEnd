@@ -72,7 +72,7 @@ export const CreateServicePage = () => {
   const handleSubmit = async (payload: ServiceMutationPayload) => {
     if (requiresVerification) {
       setErrorMessage(verificationMessage);
-      return;
+      return false;
     }
 
     setIsSubmitting(true);
@@ -83,14 +83,16 @@ export const CreateServicePage = () => {
       await serviceService.create(payload);
       setSuccessMessage("Service created successfully.");
       navigate(routePaths.providerServices);
+      return true;
     } catch (error) {
       if (handleAuthError(error)) {
-        return;
+        return false;
       }
 
       setErrorMessage(
         error instanceof Error ? error.message : "Failed to create service.",
       );
+      return false;
     } finally {
       setIsSubmitting(false);
     }
@@ -102,15 +104,14 @@ export const CreateServicePage = () => {
         <div className="container">
           <div className="my-services-hero">
             <div>
-              <span className="eyebrow">Create service</span>
-              <h1>Add a new service to your provider listings.</h1>
+              <h1>Create a service</h1>
             </div>
           </div>
 
           <section className="auth-card my-services-form-card my-services-form-card--standalone">
             <div className="auth-card__header">
               <h2>Service details</h2>
-              <p>{isLoading ? "Loading categories..." : "Ready"}</p>
+              <p role="status">{isLoading ? "Loading categories…" : "Choose a category and set the starting price clients will see."}</p>
             </div>
 
             {requiresVerification ? (
