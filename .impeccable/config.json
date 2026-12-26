@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-26T23:37:59.672Z",
+        "reason": "Codex design review selected this italic for the house headline, account introduction and workspace greeting after desktop and mobile comparison. Hanken Grotesk handles controls and body copy."
+      }
+    ]
+  }
+}
